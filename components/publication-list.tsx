@@ -1,469 +1,280 @@
 "use client"
-
-import { ArrowDown, ArrowUp, Calendar, Filter, Search, Tag, Type } from "lucide-react"
+import { ArrowDown, ArrowUp, Download, Search } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useCallback, useState } from "react"
 
-import type pubs from "@/lib/db/publications.json"
+import { paperYear, paperType, paperLinks, type Paper } from "@/lib/papers"
+import { local, type LocaleProps } from "@/lib/profile"
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Input } from "@/components/ui/input"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item"
+import Authors from "./academic/authors"
 
-type Publication = (typeof pubs)[number]
-
-interface PublicationsListProps {
-  publications: Publication[]
-  showSearch?: boolean
+function Citation({ text, zh }: LocaleProps & { text: string }) {
+  const [state, change] = useState<"open" | "copied" | "manual" | "closed">("closed")
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      change("copied")
+    } catch {
+      change("manual")
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={state !== "closed"}
+        onClick={() => change(state === "closed" ? "open" : "closed")}
+      >
+        BibTeX
+      </button>
+      {state !== "closed" && (
+        <div className="citation">
+          <button type="button" onClick={copy}>
+            {state === "copied" ? (zh ? "已复制" : "Copied") : zh ? "复制引用" : "Copy BibTeX"}
+          </button>
+          {state === "manual" && (
+            <span>{zh ? "请手动复制下方文本" : "Select the text below to copy manually"}</span>
+          )}
+          <pre>{text}</pre>
+        </div>
+      )}
+    </>
+  )
 }
 
-export function PublicationList({ publications, showSearch = true }: PublicationsListProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [sortField, setSortField] = useState<"year" | "type" | "tags">("year")
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc")
-  const [selectedYear, setSelectedYear] = useState<string | null>(null)
-  const [selectedType, setSelectedType] = useState<string | null>(null)
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
-  const [selectedTag, setSelectedTag] = useState<string | null>(null)
-  const [showFilters, setShowFilters] = useState(false)
-
-  // Extract unique values for filters
-  const uniqueYears = useMemo(() => {
-    const years = publications
-      .map((pub) => pub.issued?.["date-parts"]?.[0]?.[0]?.toString())
-      .filter(Boolean) as string[]
-    return Array.from(new Set(years)).sort((a, b) => Number(b) - Number(a))
-  }, [publications])
-
-  const uniqueTypes = useMemo(() => {
-    const types = publications.map((pub) => {
-      if (pub.type === "article-journal") return "journal"
-      if (pub.type === "paper-conference") return "conference"
-      if (pub.type === "chapter") return "chapter"
-      return "other"
-    })
-    return Array.from(new Set(types)).sort()
-  }, [publications])
-
-  const uniqueStatuses = useMemo(() => {
-    const statuses = publications.map((pub) => {
-      if (pub["container-title"] === "arXiv") return "preprint"
-      if (pub.issued.status) return pub.issued.status
-      return "published"
-    })
-    return Array.from(new Set(statuses)).sort()
-  }, [publications])
-
-  const uniqueTags = useMemo(() => {
-    const tags = publications.flatMap((pub) => pub.tags || [])
-    return Array.from(new Set(tags)).sort()
-  }, [publications])
-
-  const filteredPublications = useMemo(() => {
-    return publications.filter((pub) => {
-      // Filter by year
-      if (selectedYear) {
-        const year = pub.issued?.["date-parts"]?.[0]?.[0]?.toString()
-        if (year !== selectedYear) return false
-      }
-
-      // Filter by type
-      if (selectedType) {
-        const type =
-          pub.type === "article-journal"
-            ? "journal"
-            : pub.type === "paper-conference"
-              ? "conference"
-              : pub.type === "chapter"
-                ? "chapter"
-                : "other"
-        if (type !== selectedType) return false
-      }
-
-      // Filter by status
-      if (selectedStatus) {
-        const status =
-          pub["container-title"] === "arXiv"
-            ? "preprint"
-            : pub.issued.status
-              ? pub.issued.status
-              : "published"
-        if (status !== selectedStatus) return false
-      }
-
-      // Filter by tag
-      if (selectedTag) {
-        if (!pub.tags?.includes(selectedTag)) return false
-      }
-
-      // Filter by search query
-      if (!searchQuery.trim()) return true
-
-      const query = searchQuery.toLowerCase()
-      // Search in title
-      if (pub.title?.toLowerCase().includes(query)) return true
-
-      // Search in author names
-      const authorString =
-        pub.author
-
-          ?.map((a: { family: string; given: string }) => `${a.given} ${a.family}`.toLowerCase())
-          .join(" ") || ""
-      if (authorString.includes(query)) return true
-
-      // Search in year
-      const year = pub.issued?.["date-parts"]?.[0]?.[0]?.toString() || ""
-      if (year.includes(query)) return true
-
-      // Search in type
-      const type =
-        pub.type === "article-journal"
-          ? "journal"
-          : pub.type === "paper-conference"
-            ? "conference"
-            : pub.type === "chapter"
-              ? "chapter"
-              : "other"
-      if (type.includes(query)) return true
-
-      // Search in tags
-      if (pub.tags?.some((tag) => tag.toLowerCase().includes(query))) return true
-
-      // Search in journal/container-title
-      if (pub["container-title"]?.toLowerCase().includes(query)) return true
-
-      return false
-    })
-  }, [publications, searchQuery, selectedYear, selectedType, selectedStatus, selectedTag])
-
-  const sortedPublications = useMemo(() => {
-    const sorted = [...filteredPublications]
-
-    sorted.sort((a, b) => {
-      let compareValue = 0
-
-      if (sortField === "year") {
-        const yearA = Number(a.issued?.["date-parts"]?.[0]?.[0]) || 0
-        const yearB = Number(b.issued?.["date-parts"]?.[0]?.[0]) || 0
-        compareValue = yearA - yearB
-      } else if (sortField === "type") {
-        const getType = (pub: Publication) =>
-          pub.type === "article-journal"
-            ? "journal"
-            : pub.type === "paper-conference"
-              ? "conference"
-              : pub.type === "chapter"
-                ? "chapter"
-                : "other"
-        const typeA = getType(a)
-        const typeB = getType(b)
-        compareValue = typeA.localeCompare(typeB)
-      } else if (sortField === "tags") {
-        const tagsA = a.tags?.join(", ") || ""
-        const tagsB = b.tags?.join(", ") || ""
-        compareValue = tagsA.localeCompare(tagsB)
-      }
-
-      return sortDirection === "asc" ? compareValue : -compareValue
-    })
-
-    return sorted
-  }, [filteredPublications, sortField, sortDirection])
-
-  const totalNum = publications.length
-  const filteredNum = sortedPublications.length
-
+export function PaperEntry({
+  paper: p,
+  zh = false,
+  citation,
+  detail = false,
+}: LocaleProps & { paper: Paper; citation?: string; detail?: boolean }) {
+  const [open, toggle] = useState(detail)
+  const title = detail ? (
+    <h1 lang="en">{p.title}</h1>
+  ) : (
+    <h3 lang="en">
+      <Link href={local(zh, "/publications/" + p.id)}>{p.title}</Link>
+    </h3>
+  )
   return (
-    <div className="flex flex-col gap-5">
-      {showSearch && (
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-75 flex-1">
-            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search publications by title, author, year, type, tags, or journal..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 transition-shadow focus-visible:shadow-md"
-            />
-          </div>
-          <div className="inline-flex h-9 items-center rounded-md border border-input bg-background shadow-sm transition-shadow hover:shadow-md">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 rounded-none border-r transition-colors hover:bg-accent/50"
-                >
-                  {sortField === "year" && <Calendar className="h-4 w-4" />}
-                  {sortField === "type" && <Type className="h-4 w-4" />}
-                  {sortField === "tags" && <Tag className="h-4 w-4" />}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={() => setSortField("year")}>
-                  <Calendar className="mr-2 h-4 w-4" />
-                  <span>Year</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortField("type")}>
-                  <Type className="mr-2 h-4 w-4" />
-                  <span>Type</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortField("tags")}>
-                  <Tag className="mr-2 h-4 w-4" />
-                  <span>Tags</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 rounded-none transition-colors hover:bg-accent/50"
-                >
-                  {sortDirection === "asc" ? (
-                    <ArrowUp className="h-4 w-4" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4" />
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={() => setSortDirection("asc")}>
-                  <ArrowUp className="mr-2 h-4 w-4" />
-                  <span>Ascending</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortDirection("desc")}>
-                  <ArrowDown className="mr-2 h-4 w-4" />
-                  <span>Descending</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <Button
-            variant={showFilters ? "default" : "outline"}
-            size="icon"
-            onClick={() => setShowFilters(!showFilters)}
-            className="h-9 w-9 p-0 transition-all"
-            title={showFilters ? "Hide Filters" : "Show Filters"}
-          >
-            <Filter className={`h-4 w-4 transition-transform ${showFilters ? "scale-110" : ""}`} />
-          </Button>
-        </div>
+    <article id={p.id} className="paper">
+      {title}
+      <p>
+        <Authors paper={p} />
+      </p>
+      <p>
+        <em>{p["container-title"] || p.publisher}</em> · {paperYear(p)}
+        {paperType(p) === "Preprint"
+          ? zh
+            ? " · 预印本"
+            : " · Preprint"
+          : p.issued.status
+            ? " · " + p.issued.status
+            : ""}
+      </p>
+      <div className="paper-links">
+        {paperLinks(p).map(([label, href]) => (
+          <a key={label} href={href}>
+            {label}
+          </a>
+        ))}
+        {p.abstract && !detail && (
+          <button type="button" aria-expanded={open} onClick={() => toggle(!open)}>
+            {zh ? "摘要" : "Abstract"} {open ? "−" : "+"}
+          </button>
+        )}
+        {citation && <Citation text={citation} zh={zh} />}
+      </div>
+      {open && p.abstract && (
+        <>
+          {detail && <h2 className="label">{zh ? "摘要" : "Abstract"}</h2>}
+          <p className="abstract" lang="en">
+            {p.abstract}
+          </p>
+        </>
       )}
-      {showSearch && showFilters && (
-        <div className="flex animate-in flex-col gap-2 duration-200 slide-in-from-top-2">
-          {/* Year filters */}
-          {uniqueYears.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-xs font-semibold text-muted-foreground">Year:</span>
-              {uniqueYears.map((year) => (
-                <Badge
-                  key={year}
-                  variant="outline"
-                  className={`cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-all ${
-                    selectedYear === year
-                      ? "bg-blue-500 text-white shadow-sm hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700"
-                      : "hover:bg-blue-100 hover:shadow-sm dark:hover:bg-blue-950"
-                  }`}
-                  onClick={() => setSelectedYear(selectedYear === year ? null : year)}
-                >
-                  {year}
-                </Badge>
+    </article>
+  )
+}
+
+function normalize(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+}
+export function PublicationList({
+  publications,
+  showSearch = true,
+  zh = false,
+  citations = {},
+}: LocaleProps & {
+  publications: Paper[]
+  showSearch?: boolean
+  citations?: Record<string, string>
+}) {
+  const [search, query] = useState("")
+  const [year, setYear] = useState("")
+  const [type, setType] = useState("")
+  const [tag, setTag] = useState("")
+  const [desc, sort] = useState(true)
+
+  // A visitor can start filtering the server-rendered list before React attaches.
+  const restoreFilters = useCallback((form: HTMLFormElement | null) => {
+    if (!form) return
+    const values = new FormData(form)
+    query(String(values.get("query") ?? ""))
+    setYear(String(values.get("year") ?? ""))
+    setType(String(values.get("type") ?? ""))
+    setTag(String(values.get("topic") ?? ""))
+  }, [])
+  const tags = [...new Set(publications.flatMap((p) => p.tags))].sort()
+  const years = [...new Set(publications.map(paperYear))].sort((a, b) => b - a)
+  const terms = normalize(search.trim()).split(/\s+/)
+  const filtered = publications.filter((p) => {
+    if (
+      (year && String(paperYear(p)) !== year) ||
+      (type && paperType(p) !== type) ||
+      (tag && !p.tags.includes(tag))
+    )
+      return false
+    if (!terms[0]) return true
+    const text = normalize(
+      [
+        p.title,
+        ...p.author.map((a) => a.given + " " + a.family),
+        p["container-title"],
+        p.DOI,
+        p.arXiv,
+        paperYear(p),
+        paperType(p),
+        p.issued.status,
+        ...p.tags,
+      ].join(" "),
+    )
+    return terms.every((term) => text.includes(term))
+  })
+  filtered.sort((a, b) => (paperYear(b) - paperYear(a)) * (desc ? 1 : -1))
+  const active = search || year || type || tag
+  function downloadCitations() {
+    const entries = filtered.map((p) => citations[p.id].trim()).join("\n") + "\n"
+    const url = URL.createObjectURL(
+      new Blob([entries], { type: "application/x-bibtex;charset=utf-8" }),
+    )
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "zheng-ma-publications.bib"
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return (
+    <>
+      {showSearch && (
+        <>
+          <form
+            className="filters"
+            role="search"
+            ref={restoreFilters}
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <label>
+              <Search />
+              <input
+                type="search"
+                aria-label={zh ? "搜索论文" : "Search publications"}
+                placeholder={zh ? "标题、作者、期刊或 DOI" : "Title, author, journal or DOI"}
+                name="query"
+                value={search}
+                onChange={(e) => query(e.target.value)}
+              />
+            </label>
+            <select
+              aria-label={zh ? "年份" : "Year"}
+              name="year"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            >
+              <option value="">{zh ? "全部年份" : "All years"}</option>
+              {years.map((y) => (
+                <option key={y}>{y}</option>
               ))}
-            </div>
-          )}
-          {/* Type filters */}
-          {uniqueTypes.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-xs font-semibold text-muted-foreground">Type:</span>
-              {uniqueTypes.map((type) => (
-                <Badge
-                  key={type}
-                  variant="outline"
-                  className={`cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-all ${
-                    selectedType === type
-                      ? "bg-purple-500 text-white shadow-sm hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700"
-                      : "hover:bg-purple-100 hover:shadow-sm dark:hover:bg-purple-950"
-                  }`}
-                  onClick={() => setSelectedType(selectedType === type ? null : type)}
-                >
-                  {type}
-                </Badge>
+            </select>
+            <select
+              aria-label={zh ? "类型" : "Type"}
+              name="type"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
+              <option value="">{zh ? "全部类型" : "All types"}</option>
+              {Object.entries({
+                Preprint: "预印本",
+                Journal: "期刊",
+                Conference: "会议",
+                Chapter: "书章",
+              }).map(([key, name]) => (
+                <option key={key} value={key}>
+                  {zh ? name : key}
+                </option>
               ))}
-            </div>
-          )}
-          {/* Status filters */}
-          {uniqueStatuses.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-xs font-semibold text-muted-foreground">Status:</span>
-              {uniqueStatuses.map((status) => (
-                <Badge
-                  key={status}
-                  variant="outline"
-                  className={`cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-all ${
-                    selectedStatus === status
-                      ? "bg-green-500 text-white shadow-sm hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700"
-                      : "hover:bg-green-100 hover:shadow-sm dark:hover:bg-green-950"
-                  }`}
-                  onClick={() => setSelectedStatus(selectedStatus === status ? null : status)}
-                >
-                  {status}
-                </Badge>
+            </select>
+            <select
+              aria-label={zh ? "主题" : "Topic"}
+              name="topic"
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+            >
+              <option value="">{zh ? "全部主题" : "All topics"}</option>
+              {tags.map((t) => (
+                <option key={t}>{t}</option>
               ))}
-            </div>
-          )}
-          {/* Tag filters */}
-          {uniqueTags.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-xs font-semibold text-muted-foreground">Tags:</span>
-              {uniqueTags.map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="outline"
-                  className={`cursor-pointer px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-all ${
-                    selectedTag === tag
-                      ? "bg-orange-500 text-white shadow-sm hover:bg-orange-600 dark:bg-orange-600 dark:hover:bg-orange-700"
-                      : "hover:bg-orange-100 hover:shadow-sm dark:hover:bg-orange-950"
-                  }`}
-                  onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          )}
-          {/* Clear all filters button */}
-          {(selectedYear || selectedType || selectedStatus || selectedTag) && (
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-6 px-3 text-xs font-medium transition-colors hover:bg-destructive/10 hover:text-destructive"
+            </select>
+            <button
+              type="button"
+              aria-label={zh ? "切换年份排序" : "Reverse year order"}
+              onClick={() => sort(!desc)}
+            >
+              {desc ? <ArrowDown /> : <ArrowUp />}
+            </button>
+          </form>
+          <div className="result-count">
+            <span className="label" aria-live="polite">
+              {filtered.length} / {publications.length} {zh ? "条记录" : "publications"}
+            </span>
+            {filtered.length > 0 && filtered.every((p) => citations[p.id]) && (
+              <button type="button" className="download-bib" onClick={downloadCitations}>
+                <Download />
+                {zh ? "导出 BibTeX" : "Export BibTeX"}
+              </button>
+            )}
+            {active && (
+              <button
                 onClick={() => {
-                  setSelectedYear(null)
-                  setSelectedType(null)
-                  setSelectedStatus(null)
-                  setSelectedTag(null)
+                  query("")
+                  setYear("")
+                  setTag("")
+                  setType("")
                 }}
               >
-                Clear All Filters
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-      {sortedPublications.length === 0 ? (
-        <div className="py-8 text-center text-muted-foreground">
-          No publications found matching &quot;{searchQuery}&quot;
-        </div>
-      ) : (
-        showSearch && (
-          <div className="text-sm text-muted-foreground">
-            Showing {sortedPublications.length} of {totalNum} publication
-            {totalNum !== 1 ? "s" : ""}
+                {zh ? "清除筛选" : "Clear filters"}
+              </button>
+            )}
           </div>
-        )
+        </>
       )}
-      <ItemGroup className="gap-6">
-        {sortedPublications.map((pub: Publication, index: number) => {
-          // Format author names
-          const authorString =
-            pub.author
-              ?.map((a: { family: string; given: string }) => `${a.given} ${a.family}`)
-              .join(", ") || "Unknown Author"
-
-          // Get journal name from container-title
-          const journal = pub["container-title"] || ""
-
-          const type =
-            pub.type === "article-journal"
-              ? "journal"
-              : pub.type === "paper-conference"
-                ? "conference"
-                : pub.type === "chapter"
-                  ? "chapter"
-                  : "other"
-
-          // Extract year from issued.date-parts
-          const year = pub.issued?.["date-parts"]?.[0]?.[0] || "N/A"
-
-          // Determine status based on container-title or other fields
-          const status =
-            pub["container-title"] === "arXiv"
-              ? "preprint"
-              : pub.issued.status
-                ? pub.issued.status
-                : "published"
-
-          // PDF link
-          const pdfLink = pub["pdf-link"] ?? `https://arxiv.org/pdf/${pub.arXiv}`
-
-          return (
-            <HoverCard key={pub.id}>
-              <HoverCardTrigger asChild>
-                <Item variant="outline" className="transition-colors hover:bg-accent/50">
-                  <ItemMedia variant="icon">{filteredNum - index}</ItemMedia>
-                  <ItemContent>
-                    <ItemTitle className="font-semibold">{pub.title}</ItemTitle>
-                    <ItemDescription className="text-foreground/80">{authorString}</ItemDescription>
-                    <ItemDescription className="italic">{journal}</ItemDescription>
-                    <ItemDescription className="mt-1 flex w-full flex-wrap items-center gap-2 text-xs">
-                      <Badge className="px-1 font-mono tabular-nums">{year}</Badge>
-                      <Badge variant="secondary" className="px-1 font-mono">
-                        {type}
-                      </Badge>
-                      <Badge
-                        variant="secondary"
-                        className={`${
-                          status === "published"
-                            ? "bg-lime-600 text-white dark:bg-lime-700"
-                            : "bg-orange-300 text-black"
-                        } px-1 font-mono`}
-                      >
-                        {status}
-                      </Badge>
-                      {pub.tags.map((tag) => (
-                        <Badge key={tag} variant="outline" className="px-1 font-mono">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions className="flex-col">
-                    <Button variant="outline" size="sm">
-                      <Link href={`https://www.doi.org/${pub.DOI}`}>URL</Link>
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={pdfLink}>PDF</Link>
-                    </Button>
-                  </ItemActions>
-                </Item>
-              </HoverCardTrigger>
-              <HoverCardContent className="w-auto max-w-3xl bg-background/80 p-6 font-mono text-sm/relaxed backdrop-blur-md">
-                {pub.abstract ? pub.abstract : "No abstract available."}
-              </HoverCardContent>
-            </HoverCard>
-          )
-        })}
-      </ItemGroup>
-    </div>
+      {!filtered.length && (
+        <p>
+          {zh
+            ? "未找到匹配的论文。请尝试其他关键词或清除筛选。"
+            : "No matching publications. Try another keyword or clear the filters."}
+        </p>
+      )}
+      {filtered.map((p, i) => (
+        <div key={p.id} className="paper-line">
+          <div>
+            {(i === 0 || paperYear(filtered[i - 1]) !== paperYear(p)) && showSearch && (
+              <h2>{paperYear(p)}</h2>
+            )}
+          </div>
+          <PaperEntry paper={p} citation={citations[p.id]} zh={zh} />
+        </div>
+      ))}
+    </>
   )
 }

@@ -216,4 +216,4 @@ $$
 
 ## 主要难点与某些取巧操作
 
-可参考 [FWI传统方法](/docs/inverse/fwi/fwi-methods/fwi-traditional-methods)
+可参考 [FWI传统方法](/docs/inverse/fwi/traditional-methods)

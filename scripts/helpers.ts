@@ -133,6 +133,7 @@ export function canonicalKeyOrder(): string[] {
     "container-title-short",
     "pdf-link",
     "citekey",
+    "citation-key",
     "id",
     "tags",
   ]

@@ -1,6 +1,43 @@
 [
   {
     "type": "article-journal",
+    "title": "Schrödingerization as a Quantum Approach to CT-Based Proton Dose Calculation",
+    "author": [
+      {
+        "family": "Wang",
+        "given": "Mohan"
+      },
+      {
+        "family": "Weng",
+        "given": "Kaiwen"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      },
+      {
+        "family": "Hu",
+        "given": "Junpeng"
+      },
+      {
+        "family": "Xie",
+        "given": "Tingxin"
+      },
+      {
+        "family": "Zhang",
+        "given": "Lei"
+      }
+    ],
+    "issued": {
+      "date-parts": [[2026, 12, 15]]
+    },
+    "container-title": "arXiv",
+    "arXiv": "2612.24278",
+    "tags": ["Quantum computing", "Radiative transfer"],
+    "id": "54dbbc54-bdad-4695-957a-57880b450abc"
+  },
+  {
+    "type": "article-journal",
     "title": "Decoupled Latent Optimization of Diffusion Models for Full Waveform Inversion",
     "author": [
       {
@@ -57,7 +94,7 @@
     },
     "journalAbbreviation": "arXiv",
     "id": "b43fe6f7-e56b-4aa7-8eb8-d3b265f8662b",
-    "tags": ["Full-waveform Inversion", "Diffusion models"]
+    "tags": ["Full-waveform inversion", "Diffusion models"]
   },
   {
     "type": "article-journal",
@@ -121,7 +158,7 @@
     },
     "journalAbbreviation": "Comput. Methods Appl. Mech. Eng.",
     "id": "9e940c07-a813-4198-910e-eebc28675dba",
-    "tags": ["DeepRTE", "Operator Leraning"]
+    "tags": ["DeepRTE", "Operator Learning"]
   },
   {
     "type": "article-journal",
@@ -251,7 +288,7 @@
     },
     "journalAbbreviation": "CSIAM Trans. Appl. Math.",
     "id": "e25f1255-eca2-467d-bff5-77ceeeb5b51c",
-    "tags": ["FWI", "Deep Learning", "Unsupervised Learning"]
+    "tags": ["Full-waveform inversion", "Deep Learning", "Unsupervised Learning"]
   },
   {
     "type": "article-journal",
@@ -351,7 +388,7 @@
     "issue": "4",
     "volume": "4",
     "id": "3df96e41-f2c3-4689-ae3f-7c697d02e456",
-    "tags": ["Deep Leraning Theory", "F-principle"]
+    "tags": ["Deep Learning Theory", "Frequency Principle"]
   },
   {
     "type": "article-journal",
@@ -450,7 +487,7 @@
     "page": "116191",
     "volume": "454",
     "id": "66b0f0a0-ce7a-4552-9caa-fb05c80bb53a",
-    "tags": ["Inverse problems", "Fractional Diffusion", "Operator Leraning", "Bayesian"]
+    "tags": ["Inverse problems", "Fractional Diffusion", "Operator Learning", "Bayesian"]
   },
   {
     "type": "article-journal",
@@ -480,12 +517,13 @@
     "page": "61",
     "issue": "3",
     "volume": "99",
+    "citation-key": "Jin2024AsymptoticVPFP",
     "id": "7ccff08f-3a88-4b30-aab2-84a6fd23861b",
     "tags": [
       "APNNs",
       "Multiscale Kinetic Equations",
       "High-Field Scaling",
-      "Vlasov–Poisson–Fokker–Planck "
+      "Vlasov–Poisson–Fokker–Planck"
     ]
   },
   {
@@ -550,7 +588,7 @@
     "page": "116531",
     "volume": "418",
     "id": "7db6a4f5-a551-4709-b724-06e31a41930a",
-    "tags": ["APNNs", "APCON", "Multiscale Kinetic Equations", "Operator Leraning"]
+    "tags": ["APNNs", "APCON", "Multiscale Kinetic Equations", "Operator Learning"]
   },
   {
     "type": "article-journal",
@@ -625,7 +663,7 @@
     "issue": "2",
     "volume": "32",
     "id": "4dbdddd2-e14e-4e4d-894f-de86b5f8e972",
-    "tags": ["Operator Leraning", "MOD-Net"]
+    "tags": ["Operator Learning", "MOD-Net"]
   },
   {
     "type": "article-journal",
@@ -708,7 +746,7 @@
     "event": "Proceedings of Machine Learning Research",
     "citekey": "pmlr-v190-luo22a",
     "id": "7452f12c-22ab-46c7-aa4c-2471c72ba6ae",
-    "tags": ["Deep Learning Theory", "F-Principle"]
+    "tags": ["Deep Learning Theory", "Frequency Principle"]
   },
   {
     "type": "article-journal",
@@ -1043,7 +1081,7 @@
     "volume": "2",
     "citekey": "Luo.CSIAM Transactions on Applied Mathematics.2021",
     "id": "0959bff4-6f23-44c8-ab97-9825b3149c37",
-    "tags": ["Deep Learning Theory", "F-principle"]
+    "tags": ["Deep Learning Theory", "Frequency Principle"]
   },
   {
     "type": "chapter",

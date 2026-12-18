@@ -1,7 +1,32 @@
 import { type InferMetaType, type InferPageType, loader } from "fumadocs-core/source"
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons"
-import { toFumadocsSource } from "fumadocs-mdx/runtime/server"
-import { blog as blogPosts, docs } from "fumadocs-mdx:collections/server"
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
+import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
+import { z } from "zod"
+
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    lastModified: true,
+    schema: pageSchema.extend({
+      created: z.iso.date().or(z.date()).optional(),
+      updated: z.iso.date().or(z.date()).optional(),
+    }),
+    postprocess: { includeProcessedMarkdown: true },
+  },
+  meta: {
+    schema: metaSchema,
+  },
+})
+
+const blogPosts = defineCollections({
+  type: "doc",
+  dir: "content/blog",
+  schema: pageSchema.extend({
+    author: z.string().optional(),
+    date: z.iso.date().or(z.date()).optional(),
+  }),
+})
 
 export const source = loader({
   baseUrl: "/docs",
@@ -9,7 +34,7 @@ export const source = loader({
   plugins: [lucideIconsPlugin()],
 })
 
-export const blog = loader(toFumadocsSource(blogPosts, []), {
+export const blog = loader(blogPosts.toFumadocsSource(), {
   baseUrl: "/blog",
 })
 

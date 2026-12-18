@@ -1,8 +1,10 @@
 ---
-title: Conventional Methods
-description: Solving kinetic equations, why we need deep learning?
+title: Classical discretization
+description: Micro–macro decomposition for multiscale transport
 ---
 
-import { File, Files, Folder } from "fumadocs-ui/components/files"
+Write the distribution as $f=\rho+\varepsilon g$, where $\rho$ is the angular average and $g$ has zero angular mean. This decomposition separates the macroscopic density and the directional correction.
 
-Kinetic equations are fundamental in various fields such as plasma physics, astrophysics, and semiconductor physics. They describe the evolution of particle distributions in phase space, which is a high-dimensional space that includes both position and velocity coordinates. Solving these equations analytically is often challenging due to their complexity and the presence of multiple scales.
+A key test of an asymptotic-preserving discretization is what happens as $\varepsilon$ tends to zero with a fixed grid. Does the scheme turn into a consistent discretization of the limiting equation?
+
+[Uniform spectral convergence and micro–macro decomposition for random inputs](https://doi.org/10.1186/s40687-017-0105-1)

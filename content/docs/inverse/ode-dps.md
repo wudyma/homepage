@@ -6,9 +6,9 @@ created: 2025-09-18
 
 ## 主要思路
 
-由于DPS[Diffusion Posterior Sampling (DPS)](/docs/inverse/fwi/generative-models/Diffusion-Posterior-Sampling-DPS)在做反问题的时候，由于随机性的存在，稳定性不足，因此考虑将其SDE转化为ODE进行采样
+由于DPS[Diffusion Posterior Sampling (DPS)](/docs/inverse/diffusion-models/dps)在做反问题的时候，由于随机性的存在，稳定性不足，因此考虑将其SDE转化为ODE进行采样
 
-# 详细总结
+## 详细总结
 
 从DPS出发，理论上来说
 
@@ -22,7 +22,7 @@ created: 2025-09-18
 - 利用数值近似计算$\nabla_{\bar{x}(t)}\log p(y^\delta|\bar{x}(t))$的误差
 - 复杂算子求导时，会导致数值不稳定（如何避免？）。。。。。
 - 离散误差（可通过增加步数来降低）
-  - 实验验证[步长与稳定性](CyQ4w4wyZiv2enkNgJ3cyuWnnJf)
+  - 实验验证步长与稳定性
 
 - 最终近似噪声分布与N(0,1)的误差（可通过增加步数来降低）
 
@@ -38,7 +38,7 @@ created: 2025-09-18
 
 ![](./assets/Vkw0b4WGSoZ6JcxeZ4hcc0itnge.png)
 
-SDE到ODE的具体转化见[基于分数的生成方法（score-based）](/docs/inverse/fwi/generative-models/score-based)，转化完后代入条件信息，得到上式。
+SDE到ODE的具体转化见[基于分数的生成方法（score-based）](/docs/inverse/diffusion-models/score-based)，转化完后代入条件信息，得到上式。
 
 相较于SDE形式，ODE形式具有以下优点：
 
@@ -52,7 +52,7 @@ SDE到ODE的具体转化见[基于分数的生成方法（score-based）](/docs/
 
 以上两点均可尝试构建一个，从任何时刻，一步返回最初时刻的神经网络模型来解决。参考
 
-[Consistency model.pdf](./assets/XLMFbWvStoZnwZxMeBJcunYCntb.pdf)
+[Consistency model.pdf](https://arxiv.org/pdf/2303.01469v2)
 
 ### 其他问题
 

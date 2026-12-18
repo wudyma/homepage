@@ -1,8 +1,18 @@
 ---
-title: Introduction
-description: Solving kinetic equations, why we need deep learning?
+title: Kinetic equations
+description: A reading guide to multiscale transport and numerical methods
 ---
 
-import { File, Files, Folder } from "fumadocs-ui/components/files"
+A kinetic model follows a distribution of particles in both position and velocity. The large dimension of this phase space makes direct simulation expensive. Frequent collisions introduce a second challenge, a short time scale that can be difficult to resolve.
 
-Kinetic equations are fundamental in various fields such as plasma physics, astrophysics, and semiconductor physics. They describe the evolution of particle distributions in phase space, which is a high-dimensional space that includes both position and velocity coordinates. Solving these equations analytically is often challenging due to their complexity and the presence of multiple scales.
+## Equations
+
+- [Boltzmann collision operators](./boltzmann.mdx) and fast spectral methods
+- [Linear transport](./transport.mdx) and its diffusion limit
+
+## Methods
+
+- [Classical discretization](./classical/index.mdx) with a micro–macro decomposition
+- [Learning across scales](./deep-learning/index.mdx) with asymptotic-preserving neural networks
+
+[Related research and publications](/research/apnn)

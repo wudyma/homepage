@@ -17,5 +17,5 @@
     ],
     "newlinesBetween": true
   },
-  "ignorePatterns": [".next/**", "node_modules/**", ".source/**"]
+  "ignorePatterns": [".next/**", "node_modules/**", ".source/**", ".agents/skills/**"]
 }

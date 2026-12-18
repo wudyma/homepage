@@ -1,9 +1,16 @@
 import type { Metadata } from "next"
 
+import {
+  DocsBody,
+  DocsDescription,
+  DocsPage,
+  DocsTitle,
+  PageLastUpdate,
+} from "fumadocs-ui/layouts/docs/page"
 import { createRelativeLink } from "fumadocs-ui/mdx"
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page"
 import { notFound } from "next/navigation"
 
+import { baseUrl } from "@/lib/metadata"
 import { getPageImage, source } from "@/lib/source"
 import { getMDXComponents } from "@/mdx-components"
 
@@ -13,20 +20,16 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) {
     notFound()
   }
-  const MDX = page.data.body
-  const readingTime = page.data._exports.readingTime as { text: string }
+  const { body: MDX, toc, _exports } = await page.data.load()
+  const readingTime = _exports.readingTime as { text: string }
 
   return (
-    <DocsPage
-      toc={page.data.toc}
-      lastUpdate={new Date(page.data.lastModified as string | Date)}
-      tableOfContent={{ style: "clerk" }}
-    >
+    <DocsPage toc={toc} tableOfContent={{ style: "clerk" }}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>
         {page.data.description} · {readingTime.text}
       </DocsDescription>
-      <DocsBody>
+      <DocsBody lang={params.slug?.[0] === "inverse" ? "zh-CN" : "en"}>
         <MDX
           components={getMDXComponents({
             // this allows you to link to other pages with relative file paths
@@ -34,6 +37,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           })}
         />
       </DocsBody>
+      {page.data.lastModified && <PageLastUpdate date={page.data.lastModified} />}
     </DocsPage>
   )
 }
@@ -51,7 +55,7 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
     title: page.data.title,
     description: page.data.description,
     openGraph: {
-      images: getPageImage(page).url,
+      images: baseUrl ? getPageImage(page).url : undefined,
     },
   }
 }

@@ -78,7 +78,7 @@ Start the container with:
 docker run -it --gpus=all --shm-size=1g ghcr.io/mazhengcn/deeprte /bin/bash
 ```
 
-Alternatively, if you prefer to build the image yourself, use the provided [Dockerfile](./Dockerfile):
+Alternatively, if you prefer to build the image yourself, use the provided [Dockerfile](https://github.com/mazhengcn/deeprte/blob/v1.0.1/Dockerfile):
 
 ```bash title="Build the Image"
 docker build -t deeprte .
@@ -88,7 +88,7 @@ docker build -t deeprte .
 
 For development, a [devcontainer](https://code.visualstudio.com/docs/devcontainers/containers) is provided to ensure a reproducible environment. Simply open the repository root in VSCode, and the container will be built automatically with all required dependencies, development tools, and data volume mounts. Python and its dependencies are managed by `uv`.
 
-The devcontainer configuration files are located in the [.devcontainer/](./.devcontainer) directory and can be customized as needed.
+The devcontainer configuration files are located in the [.devcontainer/](https://github.com/mazhengcn/deeprte/tree/v1.0.1/.devcontainer) directory and can be customized as needed.
 
 ## Datasets and Pretrained Models
 
@@ -146,7 +146,7 @@ MODELS_DIR
         └── params
 ```
 
-A convenient shell script [scripts/download_dataset_and_models.sh](./scripts/download_dataset_and_models.sh) is provided to download datasets to [./data](./data/) and pretrained models to [./models](./models/):
+A convenient shell script [scripts/download_dataset_and_models.sh](https://github.com/mazhengcn/deeprte/blob/v1.0.1/scripts/download_dataset_and_models.sh) is provided to download datasets to `./data` and pretrained models to `./models`:
 
 ```bash title="Download Datasets and Models"
 uv run ./scripts/download_dataset_and_models.sh
@@ -177,7 +177,7 @@ python run_deeprte.py \
   --output_dir="${OUTPUT_DIR}/${TIMESTAMP%+*}"
 ```
 
-A shell script [./scripts/run_deeprte.sh](./scripts/run_deeprte.sh) containing above contents is also provided for convenience, you can modify it and run:
+A shell script [./scripts/run_deeprte.sh](https://github.com/mazhengcn/deeprte/blob/v1.0.1/scripts/run_deeprte.sh) containing above contents is also provided for convenience, you can modify it and run:
 
 ```bash title="Run DeepRTE"
 uv run ./scripts/run_deeprte.sh

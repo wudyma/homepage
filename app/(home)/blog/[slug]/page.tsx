@@ -17,11 +17,13 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
   const page = blog.getPage([params.slug])
 
   if (!page) notFound()
-  const Mdx = page.data.body
-  const toc = page.data.toc
+  const { body: Mdx, toc } = await page.data.load()
 
   return (
-    <>
+    <article
+      className="mx-auto max-w-3xl py-14"
+      lang={params.slug === "2025_summary" ? "zh-CN" : "en"}
+    >
       <div className="mb-8 flex flex-row gap-4 text-sm">
         <div>
           <p className="mb-1 text-fd-muted-foreground">Written by</p>
@@ -58,7 +60,7 @@ export default async function Page(props: PageProps<"/blog/[slug]">) {
         <InlineTOC items={toc} />
         <Mdx components={getMDXComponents()} />
       </div>
-    </>
+    </article>
   )
 }
 
@@ -70,7 +72,7 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
 
   return createMetadata({
     title: page.data.title,
-    description: page.data.description ?? "The library for building documentation sites",
+    description: page.data.description ?? "Notes by Zheng Ma",
   })
 }
 

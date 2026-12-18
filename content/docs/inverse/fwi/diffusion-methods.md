@@ -6,7 +6,7 @@ created: 2025-09-22
 
 ## Deepwave团队
 
-这是一个来自[King Abdullah University of Science and Technology](https://www.kaust.edu.sa/study/faculty/tariq-alkhalifah)的石油佬团队，学生大多是中国人，主要研究方向是地震反演和深度学习，最近几年做过一些扩散模型结合FWI的工作。
+这是一个来自[King Abdullah University of Science and Technology](https://www.kaust.edu.sa/study/faculty/tariq-alkhalifah)的研究团队，主要研究方向是地震反演和深度学习，近年来开展了扩散模型与全波反演相结合的研究。
 
 ### DiffusionInv
 
@@ -20,7 +20,9 @@ created: 2025-09-22
 
 Notes
 
-### [Diffusion regularized FWI](https://s0lu5lblzl4.feishu.cn/record/Ck3ZrrtBBejDYFcgq8acfEpCnGb)
+### Diffusion regularized FWI
+
+[阅读记录](https://s0lu5lblzl4.feishu.cn/record/Ck3ZrrtBBejDYFcgq8acfEpCnGb)
 
 总结：所谓扩散模型正则化的梯度下降方法，在扩散模型的迭代过程中，每一步时间步前进行若干次直接梯度下降，在大部分实验中是10步梯度下降-1步时间步，特别的改动是初始输入并非噪声而是速度场的初始猜测。相对DPS的方法缺乏解释，并没有 $\hat{x}_0=E[x_0|x_t]$这一类的估计而是直接进行梯度下降，声称优化解具有预训练的扩散模型学习的先验分布约束，但没有对这一点进一步的解释。
 
@@ -34,4 +36,6 @@ Notes
 
 ## OpenFWI团队
 
-### [Wave Diffusion](https://s0lu5lblzl4.feishu.cn/record/B81XrvpL9ecruOcA58hcbWdCnMb)
+### Wave Diffusion
+
+[阅读记录](https://s0lu5lblzl4.feishu.cn/record/B81XrvpL9ecruOcA58hcbWdCnMb)

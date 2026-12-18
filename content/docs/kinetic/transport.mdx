@@ -1,8 +1,11 @@
 ---
-title: Transport
-description: Solving kinetic equations, why we need deep learning?
+title: Linear transport
+description: From directional radiation to a macroscopic density
 ---
 
-import { File, Files, Folder } from "fumadocs-ui/components/files"
+The transport equation resolves the direction of travel as well as the location of each particle. Scattering redistributes particles between directions. When scattering is strong, the angular average can evolve on a much slower, diffusive scale.
 
-Kinetic equations are fundamental in various fields such as plasma physics, astrophysics, and semiconductor physics. They describe the evolution of particle distributions in phase space, which is a high-dimensional space that includes both position and velocity coordinates. Solving these equations analytically is often challenging due to their complexity and the presence of multiple scales.
+Two questions guide the methods here.
+
+- [How can a discretization capture the diffusion limit?](./classical/index.mdx)
+- [How can an operator learn responses to new incoming beams?](/research/deeprte)

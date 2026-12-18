@@ -3,13 +3,18 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 @import "katex/dist/katex.css";
+@import "./academic.css";
+@import "./orbit.css";
+
+@source not "../.agents";
+@source not "../design";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-cn: var(--font-noto-sans);
-  --font-sans: var(--font-inter-sans);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-cn: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-sans: Arial, "Helvetica Neue", var(--font-cn);
+  --font-mono: var(--mono), monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-sidebar-ring: var(--sidebar-ring);

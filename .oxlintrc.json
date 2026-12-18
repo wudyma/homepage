@@ -26,5 +26,13 @@
     "import/first": "warn",
     "import/no-duplicates": "warn"
   },
-  "ignorePatterns": [".next", "out", "build", "next-env.d.ts", ".source", "node_modules"]
+  "ignorePatterns": [
+    ".next",
+    "out",
+    "build",
+    "next-env.d.ts",
+    ".source",
+    ".agents/skills",
+    "node_modules"
+  ]
 }

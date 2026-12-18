@@ -3,20 +3,21 @@ import type { NextConfig } from "next"
 import { createMDX } from "fumadocs-mdx/next"
 
 const withMDX = createMDX({})
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   reactCompiler: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "zheng-talks.netlify.app",
-        pathname: "/**",
-      },
-    ],
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
+  async redirects() {
+    return ["/teaching", "/zh/teaching"].map((source) => ({
+      source,
+      destination: source + "s",
+      permanent: true,
+    }))
   },
 }
-
-// Merge MDX config with Next.js config
 export default withMDX(nextConfig)

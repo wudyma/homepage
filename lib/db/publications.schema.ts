@@ -53,6 +53,10 @@ export const PublicationSchema = z.object({
   // ── Links & metadata ────────────────────────────────────────────────
   "pdf-link": z.string().optional(),
   citekey: z.string().optional(),
+  "citation-key": z
+    .string()
+    .regex(/^[A-Za-z0-9_.:-]+$/)
+    .optional(),
   tags: z.array(z.string()).optional(),
 })
 

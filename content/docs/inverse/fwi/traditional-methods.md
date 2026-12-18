@@ -243,7 +243,7 @@ $$
    ![](../assets/Jfn8bu0lMoo9SyxdbB8cHPkynGh.png)
    </div>
 </div>
-   
+
 这时我们就能明显地看到半收敛性现象了（当上面的$\sigma$较大时，也会出现相对误差不降的现象）> deepwave的建议是一个完整波形的长度至少需要6个网格点，否则可能无法准确模拟波形。根据波长=速度/频率，速度太小时，波长也会相应的小，所包含的网格点也就少，所以会出现上面的问题。此时在物理上无法进行有效的模拟2. SGD：结果有点amazing，相对误差几乎不带降，也就是基本没做移动（这里我学习率设置为50），把学习率调到5000，loss开始降了，但相对误差几乎不变（应该是在局部极小点附近了）
 
 ![](../assets/Ewb8bL1CgoaDNkx7P4Wcxugunve.png)
@@ -266,7 +266,8 @@ $$
       若初始解为常数值，解也是跑不出来的
       <div class="flex gap-3 columns-3" column-size="3">
       <div class="w-[35%]" width-ratio="35">
-    ![](../assets/Dv28bpj1poFDtNx039rc1vVqnFb.png)
+
+   ![](../assets/Dv28bpj1poFDtNx039rc1vVqnFb.png)
     </div>
      <div class="w-[32%]" width-ratio="32">
    ![](../assets/WgkZbh3qnozY5uxstkVcEG1NnIc.png)
@@ -334,6 +335,7 @@ $$
 1. Adam优化器：
 
 1. 我们首先取$\lambda=1e-6$，$\sigma=10$，相对误差为<b>7.3%</b>，得到的图像如下。误差略微下降，并且图像看起来是会更接近数据集一点。
+
 <div class="flex gap-3 columns-3" column-size="3">
 <div class="w-[33%]" width-ratio="33">
 ![](../assets/YZw5b4R4eoFBggx8N49cON6gnxf.png)
@@ -461,6 +463,7 @@ Sinkhorn:
 1. 使用L2 norm
    1. Adam优化器：
 1. 初始化为<b>真解的模糊化</b>，取$\sigma=10$，初始相对误差为12.1%，迭代的结果如下，相对误差为<b>8.8%</b>，比震源和接收器都在左侧高。<b>本来以为应该是比都放在左侧简单的，但实验结果好像不是这样的</b>，并且出现了半收敛性？
+
 <div class="flex gap-3 columns-3" column-size="3">
 <div class="w-[33%]" width-ratio="33">
 ![](../assets/CtC9bOixWolOYexhHTCccHl6nGc.png)
@@ -543,6 +546,7 @@ Sinkhorn:
 1. 使用MSE loss
    1. 初始化为<b>真解的模糊化</b>，取$\sigma=10$，初始相对误差为12.1%，迭代的结果如下，相对误差为<b>8.7%</b>，似乎也没有很简单
       <div class="flex gap-3 columns-3" column-size="3"> <div class="w-[35%]" width-ratio="35">
+
    ![](../assets/Ck5sbDtIeorpKUxgYpicNDbtnbf.png)
    </div>
          <div class="w-[32%]" width-ratio="32">
@@ -612,6 +616,7 @@ Sinkhorn:
 1. 使用MSE loss
    1. 初始化为<b>真解的模糊化</b>，取$\sigma=10$，$\lambda=1e-6$，初始相对误差为12.1%，迭代的结果如下，相对误差为<b>7.5%</b>
       <div class="flex gap-3 columns-3" column-size="3"> \*<div class="w-[35%]" width-ratio="35">
+
    ![](../assets/LdoNb95tZoJVVwxQMPlcne1Inac.png)
    </div>
          <div class="w-[32%]" width-ratio="32">
@@ -682,6 +687,7 @@ Sinkhorn:
 1. 使用MSE loss
    1. 初始化为<b>真解的模糊化</b>，取$\sigma=10$，初始相对误差为12.1%，迭代的结果如下，相对误差为<b>7.0%</b>
       <div class="flex gap-3 columns-3" column-size="3"> \*<div class="w-[35%]" width-ratio="35">
+
    ![](../assets/F3YubmqJVoXuCTxCcMKccWu1nke.png)
    </div>
          <div class="w-[32%]" width-ratio="32">
@@ -730,6 +736,7 @@ Sinkhorn:
 1. 使用MSE loss
    1. 初始化为<b>真解的模糊化</b>，取$\sigma=10$，$\lambda=1e-6$，初始相对误差为12.1%，迭代的结果如下，相对误差为<b>6.5%</b>
       <div class="flex gap-3 columns-3" column-size="3"> \*<div class="w-[35%]" width-ratio="35">
+
    ![](../assets/NKl9bDbzhojX3SxyJglc8ggrn7b.png)
    </div>
          <div class="w-[32%]" width-ratio="32">

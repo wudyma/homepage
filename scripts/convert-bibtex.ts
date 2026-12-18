@@ -15,6 +15,7 @@ import "@citation-js/plugin-csl"
 
 import type { Publication } from "../lib/db/publications.schema"
 
+import { bibtex as formatCitations } from "../lib/citations"
 import { PublicationSchema } from "../lib/db/publications.schema"
 import {
   readPublications,
@@ -49,21 +50,9 @@ function handleToBibtex(): void {
     process.exit(1)
   }
 
-  // citation-js expects CSL-JSON; our data is already CSL-JSON
-  // Remove the `id` field — citation-js uses its own internal IDs
-  // but preserves `citekey` if present as the BibTeX key
-  const citeInput = pubs.map((p) => {
-    const { id: _id, ...rest } = p
-    return rest
-  })
-
   let bibtex: string
   try {
-    const cite = new Cite(citeInput)
-    bibtex = cite.format("bibtex", {
-      format: "text",
-      template: "bibtex",
-    }) as string
+    bibtex = formatCitations(pubs)
   } catch (err) {
     console.error(`Conversion failed: ${err instanceof Error ? err.message : err}`)
     process.exit(1)

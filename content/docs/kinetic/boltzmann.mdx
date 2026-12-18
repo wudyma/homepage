@@ -1,8 +1,14 @@
 ---
-title: Boltzmann
-description: Solving kinetic equations, why we need deep learning?
+title: Boltzmann collision operators
+description: Computing the effect of collisions in velocity space
 ---
 
-import { File, Files, Folder } from "fumadocs-ui/components/files"
+The Boltzmann equation balances free transport with collisions. For a distribution $f(t,x,v)$, the collision term couples different velocities at the same position.
 
-Kinetic equations are fundamental in various fields such as plasma physics, astrophysics, and semiconductor physics. They describe the evolution of particle distributions in phase space, which is a high-dimensional space that includes both position and velocity coordinates. Solving these equations analytically is often challenging due to their complexity and the presence of multiple scales.
+$$
+\partial_t f + v\cdot\nabla_x f = Q(f,f).
+$$
+
+For inelastic collisions, kinetic energy is dissipated. Our [fast spectral method](https://doi.org/10.1016/j.jcp.2019.01.049) studies the cost of evaluating this operator and applies the method to heated granular gases.
+
+[Read the paper (PDF)](/papers/fast_spec_inelastic.pdf)
