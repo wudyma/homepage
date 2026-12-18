@@ -3,16 +3,7 @@ import Link from "next/link"
 
 import { describe, materials } from "@/lib/materials"
 import { pageMetadata } from "@/lib/metadata"
-import {
-  email,
-  github,
-  university,
-  unitary,
-  local,
-  industryNews,
-  platformNews,
-  type LocaleProps,
-} from "@/lib/profile"
+import { email, github, university, local, type LocaleProps } from "@/lib/profile"
 import { projects, projectLinks } from "@/lib/projects"
 import { selectedPapers } from "@/lib/selection"
 
@@ -49,20 +40,12 @@ export default async function Home({ zh = false }: LocaleProps) {
       "https://arxiv.org/abs/2612.24278",
     ],
     [
-      "2026-12",
+      "2026-07",
       "Talk",
-      "会议报告",
-      "UnitaryLab at the Quantum Technology and Industry Conference",
-      "量子科技和产业大会 · AI 原生量子科学计算",
-      industryNews,
-    ],
-    [
-      "2026-09",
-      "Software",
-      "开源软件",
-      "Open-source tools for quantum scientific computing at SJTU",
-      "量子科学计算团队开源「量子实践」",
-      platformNews,
+      "学术报告",
+      "DeepRTE at CSIAM-BDAI 2026",
+      "CSIAM-BDAI 2026 · 辐射输运预训练神经算子 DeepRTE",
+      "https://zheng-talks.netlify.app/2026-07-19/",
     ],
   ]
   return (
@@ -184,8 +167,8 @@ export default async function Home({ zh = false }: LocaleProps) {
             ))}
           </section>
           <section className="block-section">
-            <Heading href={local(zh, "/software")} more={zh ? "成果转化" : "Technology transfer"}>
-              {zh ? "科学软件" : "Software"}
+            <Heading href={local(zh, "/software")} more={zh ? "软件与数据" : "Software & data"}>
+              {zh ? "开放资源" : "Open resources"}
             </Heading>
             <a href={github + "/deeprte"} className="archive-line">
               <span>
@@ -198,17 +181,15 @@ export default async function Home({ zh = false }: LocaleProps) {
               </span>
               <ArrowUpRight />
             </a>
-            <a href={unitary} className="archive-line">
+            <Link href="/blog/deeprte" className="archive-line">
               <span>
-                UnitaryLab
+                {zh ? "DeepRTE 使用指南" : "DeepRTE guide"}
                 <small>
-                  {zh
-                    ? "我与张镭共同带领团队开发的量子科学计算平台"
-                    : "A quantum computing platform developed by the team I co-lead with Lei Zhang"}
+                  {zh ? "数据集、模型参数与运行示例" : "Datasets, model parameters and examples"}
                 </small>
               </span>
               <ArrowUpRight />
-            </a>
+            </Link>
           </section>
         </div>
         <section className="block-section connect">
@@ -228,7 +209,7 @@ export default async function Home({ zh = false }: LocaleProps) {
             </Link>
             <Link href={local(zh, "/software#collaboration")}>
               <span>
-                {zh ? "科研与产业合作" : "Research & industry partnerships"} <ArrowUpRight />
+                {zh ? "科研合作" : "Research collaborations"} <ArrowUpRight />
               </span>
               <small>
                 {zh

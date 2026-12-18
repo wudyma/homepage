@@ -1,4 +1,4 @@
-import { github, platformNews, unitary } from "./profile"
+import { github } from "./profile"
 export const projects = [
   {
     slug: "deeprte",
@@ -38,14 +38,11 @@ export const projects = [
       "如何用量子模拟描述有能量损失的输运过程？",
     ],
     approach: [
-      "Schrödingerization embeds non-unitary dynamics in a higher-dimensional unitary evolution. In joint work on proton transport, we study how accurately a dose distribution can be recovered and what quantum readout costs. The preprint reports numerical tests with GPU simulation. Our work on UnitaryLab connects mathematical algorithms to a scientific computing platform.",
-      "薛定谔化方法将非酉动力学嵌入更高维的酉演化。我们在质子输运问题中研究剂量分布的恢复精度和量子读出成本，预印本报告了基于 GPU 模拟的数值实验。团队同时通过 UnitaryLab 平台将数学算法转化为科学计算工具。",
+      "Schrödingerization embeds non-unitary dynamics in a higher-dimensional unitary evolution. In joint work on proton transport, we study how accurately a dose distribution can be recovered and what quantum readout costs. The preprint reports numerical tests with GPU simulation.",
+      "薛定谔化方法将非酉动力学嵌入更高维的酉演化。我们在质子输运问题中研究剂量分布的恢复精度和量子读出成本，预印本报告了基于 GPU 模拟的数值实验。",
     ],
     papers: ["54dbbc54-bdad-4695-957a-57880b450abc"],
-    links: [
-      ["UnitaryLab", unitary],
-      ["SJTU", platformNews],
-    ],
+    links: [["arXiv", "https://arxiv.org/abs/2612.24278"]],
   },
   {
     slug: "apnn",
@@ -110,7 +107,6 @@ const labels: Record<string, string> = {
   Guide: "使用指南",
   Talk: "学术报告",
   Notes: "研究笔记",
-  SJTU: "交大报道",
 }
 export function projectLinks(project: (typeof projects)[number], zh: boolean) {
   return project.links.map(

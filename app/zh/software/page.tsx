@@ -2,8 +2,8 @@ import { Software } from "@/components/academic/software"
 import { pageMetadata } from "@/lib/metadata"
 export const metadata = pageMetadata(
   "/software",
-  "软件与成果转化",
-  "DeepRTE 与 UnitaryLab 的科研软件、技术转化与合作。",
+  "科研软件",
+  "DeepRTE 辐射输运代码、预训练模型、数据集与科研合作。",
   true,
 )
 export default function Page() {

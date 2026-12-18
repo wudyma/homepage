@@ -2,8 +2,8 @@ import { Software } from "@/components/academic/software"
 import { pageMetadata } from "@/lib/metadata"
 export const metadata = pageMetadata(
   "/software",
-  "Software & impact",
-  "Scientific software, technology transfer and collaboration on DeepRTE and UnitaryLab.",
+  "Software",
+  "DeepRTE code, pre-trained models and datasets for radiative transfer, and research collaborations.",
   false,
 )
 export default function Page() {
