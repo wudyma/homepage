@@ -1,4 +1,7 @@
 import { z } from "zod"
+
+import { github } from "./profile"
+
 const entry = z.object({
   id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
   title: z.string().min(1),
@@ -66,11 +69,18 @@ const fallback: Record<Category, Item[]> = {
     ["2025-07-10", "Kinetic Machine Learning v1.0.0", "HKSIAM 2025"],
   ].map(([date, title, conference]) => ({ id: date, date, title, conference })),
 }
+function publicSource(url?: string) {
+  if (!url?.startsWith("https://github.com/")) return
+  // Both feeds still use the previous account. The course repository is private.
+  const source = url.replace("https://github.com/mazhengcn/", github + "/")
+  if (source === github + "/teachings" || source.startsWith(github + "/teachings/")) return
+  return source
+}
+
 function material(category: Category, item: Item): Material {
   const root = "https://zheng-" + category + ".netlify.app/"
   const allowed = (url?: string) => (url?.startsWith(root) ? url : undefined)
   const slidesUrl = allowed(item.slidesUrl)?.replace(/\/?$/, "/") ?? root + item.id + "/"
-  const sourceUrl = item.sourceUrl?.startsWith("https://github.com/") ? item.sourceUrl : undefined
   // The upstream SPA returns HTML with status 200 for missing files.
   const pdf =
     category === "talks"
@@ -84,7 +94,7 @@ function material(category: Category, item: Item): Material {
     ...item,
     title: item.title.replace("Maching Learning", "Machine Learning"),
     slidesUrl,
-    sourceUrl,
+    sourceUrl: publicSource(item.sourceUrl),
     pdfUrl: allowed(item.pdfUrl) ?? (pdf ? slidesUrl + pdf : undefined),
     notesPdfUrl:
       allowed(item.notesPdfUrl) ??

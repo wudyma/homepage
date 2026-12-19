@@ -140,8 +140,10 @@ export const projects = [
       "我们把波动方程求解器与学习得到的速度场先验结合起来。在全波反演中，正演求解器检验候选地下模型是否符合观测，扩散模型则在观测不足时提供地质结构的先验信息。",
     ],
     papers: [
+      "7231230f-1c0f-4b68-a19b-1c96068f8efb",
       "9873b4f8-b113-4eef-9e2a-9696aa695d5b",
       "b43fe6f7-e56b-4aa7-8eb8-d3b265f8662b",
+      "4e7e32a3-be2a-4109-abdb-dc2a8fea4f7a",
       "e7b0ddfc-5bf4-4d91-9d64-82e2aaa81e43",
       "e25f1255-eca2-467d-bff5-77ceeeb5b51c",
     ],

@@ -1,5 +1,5 @@
 export const email = "zhengma@sjtu.edu.cn"
-export const github = "https://github.com/mazhengcn"
+export const github = "https://github.com/wudyma"
 export const university = "Shanghai Jiao Tong University"
 export const sections = [
   ["research", "Research", "研究"],

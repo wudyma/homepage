@@ -36,11 +36,11 @@ $$
 ### 1. Clone the Repository
 
 ```bash title="Clone the Repository"
-git clone https://github.com/mazhengcn/deeprte.git --branch v1.0.1
+git clone https://github.com/wudyma/deeprte.git --branch v1.0.1
 cd deeprte
 ```
 
-or download directly from the [Release](https://github.com/mazhengcn/deeprte/releases)
+or download directly from the [Release](https://github.com/wudyma/deeprte/releases)
 
 ### 2. Install Dependencies
 
@@ -66,35 +66,29 @@ to install all development dependencies.
 
 ### 3. Container
 
-A pre-built runtime container is available. To pull the latest image, run:
+Build the runtime image from the [Dockerfile](https://github.com/wudyma/deeprte/blob/v1.0.1/Dockerfile) in the repository root.
 
-```bash title="Pull the Latest Image"
-docker pull ghcr.io/mazhengcn/deeprte
+```bash title="Build the Image"
+docker build -t deeprte:1.0.1 .
 ```
 
 Start the container with:
 
 ```bash title="Start the Container"
-docker run -it --gpus=all --shm-size=1g ghcr.io/mazhengcn/deeprte /bin/bash
-```
-
-Alternatively, if you prefer to build the image yourself, use the provided [Dockerfile](https://github.com/mazhengcn/deeprte/blob/v1.0.1/Dockerfile):
-
-```bash title="Build the Image"
-docker build -t deeprte .
+docker run -it --gpus=all --shm-size=1g deeprte:1.0.1 /bin/bash
 ```
 
 #### Dev Container
 
 For development, a [devcontainer](https://code.visualstudio.com/docs/devcontainers/containers) is provided to ensure a reproducible environment. Simply open the repository root in VSCode, and the container will be built automatically with all required dependencies, development tools, and data volume mounts. Python and its dependencies are managed by `uv`.
 
-The devcontainer configuration files are located in the [.devcontainer/](https://github.com/mazhengcn/deeprte/tree/v1.0.1/.devcontainer) directory and can be customized as needed.
+The devcontainer configuration files are located in the [.devcontainer/](https://github.com/wudyma/deeprte/tree/v1.0.1/.devcontainer) directory and can be customized as needed.
 
 ## Datasets and Pretrained Models
 
 ### Download Datasets
 
-Datasets for training and testing DeepRTE are generated using conventional numerical methods in MATLAB and Python. The source code is available in a separate repository: [rte-dataset](https://github.com/mazhengcn/rte-dataset). For more details, refer to that repository.
+Datasets for training and testing DeepRTE are generated using conventional numerical methods in MATLAB and Python. The source code is available in a separate repository: [rte-dataset](https://github.com/wudyma/rte-dataset). For more details, refer to that repository.
 
 Inference (test) and pretraining datasets are hosted on Huggingface: https://huggingface.co/datasets/mazhengcn/rte-dataset. Download datasets to `DATA_DIR` with (ensure `huggingface-cli` is installed; if you followed the setup above, it is already included):
 
@@ -146,7 +140,7 @@ MODELS_DIR
         └── params
 ```
 
-A convenient shell script [scripts/download_dataset_and_models.sh](https://github.com/mazhengcn/deeprte/blob/v1.0.1/scripts/download_dataset_and_models.sh) is provided to download datasets to `./data` and pretrained models to `./models`:
+A convenient shell script [scripts/download_dataset_and_models.sh](https://github.com/wudyma/deeprte/blob/v1.0.1/scripts/download_dataset_and_models.sh) is provided to download datasets to `./data` and pretrained models to `./models`:
 
 ```bash title="Download Datasets and Models"
 uv run ./scripts/download_dataset_and_models.sh
@@ -171,13 +165,13 @@ OUTPUT_DIR=${3:-"./outputs"}
 
 TIMESTAMP="$(date --iso-8601="seconds")"
 
-python run_deeprte.py \
+uv run run_deeprte.py \
   --model_dir="${MODEL_DIR}" \
   --data_path="${DATA_PATH}" \
   --output_dir="${OUTPUT_DIR}/${TIMESTAMP%+*}"
 ```
 
-A shell script [./scripts/run_deeprte.sh](https://github.com/mazhengcn/deeprte/blob/v1.0.1/scripts/run_deeprte.sh) containing above contents is also provided for convenience, you can modify it and run:
+A shell script [./scripts/run_deeprte.sh](https://github.com/wudyma/deeprte/blob/v1.0.1/scripts/run_deeprte.sh) containing above contents is also provided for convenience, you can modify it and run:
 
 ```bash title="Run DeepRTE"
 uv run ./scripts/run_deeprte.sh
@@ -187,15 +181,15 @@ You can also run using the runtime container:
 
 ```bash title="Run DeepRTE"
 docker run -it \
-    --volume <DATA_PATH>:/deeprte/data/data_path \
-    --volume <MODEL_DIR>:/deeprte/models \
-    --volume <OUTPUT_DIR>:/deeprte/output \
+    --volume "$(realpath "${DATA_PATH}"):/deeprte/data/input.mat:ro" \
+    --volume "$(realpath "${MODEL_DIR}"):/deeprte/models:ro" \
+    --volume "$(realpath "${OUTPUT_DIR}"):/deeprte/output" \
     --gpus all \
-    ghcr.io/mazhengcn/deeprte \
+    deeprte:1.0.1 \
     python run_deeprte.py \
     --model_dir=/deeprte/models \
-    --data_path=/deeprte/data \
-    --output_dir=/deeprte/deeprte_output
+    --data_path=/deeprte/data/input.mat \
+    --output_dir=/deeprte/output
 ```
 
 ## Train DeepRTE

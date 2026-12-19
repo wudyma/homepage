@@ -28,13 +28,152 @@
         "given": "Lei"
       }
     ],
+    "abstract": "We investigate whether Schrödingerization can recover proton dose distributions in three-dimensional patient CT geometries. GPU simulations of 25 beamlets show how the choice of recovery window affects both numerical accuracy and the probability of reading out the dose on a quantum device.",
     "issued": {
       "date-parts": [[2026, 12, 15]]
     },
     "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2612.24278",
     "arXiv": "2612.24278",
     "tags": ["Quantum computing", "Radiative transfer"],
     "id": "54dbbc54-bdad-4695-957a-57880b450abc"
+  },
+  {
+    "type": "article-journal",
+    "title": "PB-Flow: Preserving Background via Spatial Proximal Control for Flow-Based Local Image Editing",
+    "author": [
+      {
+        "family": "Jiang",
+        "given": "Enze"
+      },
+      {
+        "family": "He",
+        "given": "Jinwei"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      }
+    ],
+    "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2612.19169",
+    "arXiv": "2612.19169",
+    "abstract": "A local image edit can change the background even when the prompt concerns a single object. PB-Flow uses early attention maps to locate the intended edit, then limits how far the rest of the image can drift from the source at each step. The method works with pretrained flow models without additional training.",
+    "issued": {
+      "date-parts": [[2026, 12, 9]]
+    },
+    "tags": ["Flow matching", "Image editing"],
+    "id": "b6a9481b-7377-4940-a62b-de258c4eb3a5"
+  },
+  {
+    "type": "article-journal",
+    "title": "Classifier-Free Guidance in Flow Matching: Non-Autonomous Potentials, Overshoot, and Posterior-Mean Control",
+    "author": [
+      {
+        "family": "Peng",
+        "given": "Jishen"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      }
+    ],
+    "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2609.24287",
+    "arXiv": "2609.24287",
+    "abstract": "We study why strong classifier-free guidance can reduce sample diversity in flow matching. A time-dependent potential reveals how guidance shifts the mean and concentrates trajectories. Our method, PMC-CFG, uses the predicted terminal mean to cap guidance separately for each sample without extra network evaluations.",
+    "issued": {
+      "date-parts": [[2026, 9, 21]]
+    },
+    "tags": ["Flow matching", "Classifier-free guidance", "PMC-CFG"],
+    "id": "edac11b5-1f29-4007-bc0d-7fd6a8a78694"
+  },
+  {
+    "type": "article-journal",
+    "title": "Geometry-Aware Diffusion Guidance via Curvature-Adaptive Tubular Correction",
+    "author": [
+      {
+        "family": "Jiang",
+        "given": "Enze"
+      },
+      {
+        "family": "He",
+        "given": "Jinwei"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      }
+    ],
+    "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2609.21251",
+    "arXiv": "2609.21251",
+    "abstract": "Strong guidance can steer a diffusion sampler into regions where its score estimates are unreliable. Curvature-adaptive tubular correction (CAT) uses the curvature of the local density surface to control motion both along and across that surface. The correction applies to pretrained samplers for inverse problems and conditional image generation.",
+    "issued": {
+      "date-parts": [[2026, 9, 18]]
+    },
+    "tags": ["Diffusion models", "Inverse problems", "Classifier-free guidance", "CAT"],
+    "id": "4e7e32a3-be2a-4109-abdb-dc2a8fea4f7a"
+  },
+  {
+    "type": "article-journal",
+    "title": "Physical-State-Guided Diffusion Sampling for Full-Waveform Inversion",
+    "author": [
+      {
+        "family": "Min",
+        "given": "Chen"
+      },
+      {
+        "family": "Jiang",
+        "given": "Haowen"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      },
+      {
+        "family": "Yan",
+        "given": "Xiong-Bin"
+      }
+    ],
+    "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2609.12899",
+    "arXiv": "2609.12899",
+    "abstract": "Physical-state-guided diffusion sampling (PSG) reconstructs subsurface wave speeds by alternating between a regularized seismic inversion and a diffusion sampler conditioned on the current velocity field. The two steps exchange information throughout the reconstruction. Domain decomposition lets the same learned prior handle larger geological models without retraining.",
+    "issued": {
+      "date-parts": [[2026, 9, 11]]
+    },
+    "tags": [
+      "Full-waveform inversion",
+      "Diffusion models",
+      "PDE-governed inverse problem",
+      "Seismic imaging",
+      "PSG"
+    ],
+    "id": "7231230f-1c0f-4b68-a19b-1c96068f8efb"
+  },
+  {
+    "type": "article-journal",
+    "title": "Distribution-Guided Classifier-Free Guidance",
+    "author": [
+      {
+        "family": "Jiang",
+        "given": "Enze"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      }
+    ],
+    "container-title": "arXiv",
+    "DOI": "10.48550/arXiv.2607.19725",
+    "arXiv": "2607.19725",
+    "abstract": "How should a diffusion model distribute a fixed amount of guidance across denoising steps? We derive the DG-CFG schedule from a path-integral analysis of how guidance accumulates over time. It accounts for changes in the noise level and the reliability of the learned score to balance image quality and diversity.",
+    "issued": {
+      "date-parts": [[2026, 7, 22]]
+    },
+    "tags": ["Diffusion models", "Classifier-free guidance", "DG-CFG"],
+    "id": "054eaa87-e671-4930-8a4b-0777d3a07d63"
   },
   {
     "type": "article-journal",

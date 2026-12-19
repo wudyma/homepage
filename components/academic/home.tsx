@@ -42,6 +42,14 @@ export default async function Home({ zh = false }: LocaleProps) {
       "https://arxiv.org/abs/2612.24278",
     ],
     [
+      "2026-12",
+      "Preprint",
+      "预印本",
+      "PB-Flow preserves the background during local image edits",
+      "PB-Flow 如何在局部图像编辑中保留背景",
+      "https://arxiv.org/abs/2612.19169",
+    ],
+    [
       "2026-07",
       "Talk",
       "学术报告",
