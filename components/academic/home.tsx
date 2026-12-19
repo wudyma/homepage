@@ -35,6 +35,14 @@ export default async function Home({ zh = false }: LocaleProps) {
   const news = [
     [
       "2026-12",
+      "Accepted",
+      "论文录用",
+      "ICLR 2027 · Extracting preconditioners from Fourier neural operators",
+      "ICLR 2027 · 从傅里叶神经算子中提取预条件子",
+      local(zh, "/publications/257298f9-c10d-4b32-9716-097bcc89bfef"),
+    ],
+    [
+      "2026-12",
       "Preprint",
       "预印本",
       "A quantum approach to proton dose calculation from CT scans",

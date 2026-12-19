@@ -1,9 +1,17 @@
 import { Cite } from "@citation-js/core"
 import "@citation-js/plugin-bibtex"
 
-export function bibtex<T extends { id: string; arXiv?: string }>(papers: T[]) {
-  const data = papers.map(({ id: _id, arXiv, ...paper }) =>
-    arXiv ? { ...paper, URL: "https://arxiv.org/abs/" + arXiv } : paper,
-  )
+type Citation = {
+  id: string
+  arXiv?: string
+  issued: { status?: string; "date-parts"?: unknown }
+}
+
+export function bibtex(papers: Citation[]) {
+  const data = papers.map(({ id: _id, arXiv, ...paper }) => ({
+    ...(arXiv ? { URL: "https://arxiv.org/abs/" + arXiv } : {}),
+    ...paper,
+    ...(paper.issued.status === "accepted" ? { note: "Accepted for publication" } : {}),
+  }))
   return new Cite(data).format("bibtex", { format: "text", template: "bibtex" }) as string
 }

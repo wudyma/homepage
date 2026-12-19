@@ -674,7 +674,7 @@ html:has(.site-menu[open]) {
   .archive-line :is(time, b) {
     grid-column: 1/-1;
   }
-  .archive-line.selected-paper time {
+  .archive-line.selected-paper > :is(time, b) {
     grid-column: 1;
   }
   .academic footer {

@@ -68,7 +68,7 @@ function handleList(): void {
 
   for (let i = 0; i < pubs.length; i++) {
     const p = pubs[i]
-    const year = p.issued?.["date-parts"]?.[0]?.[0] ?? "????"
+    const year = p.issued["date-parts"]?.[0][0] ?? p.issued.status
     const idx = String(i + 1).padStart(width)
     const type = p.type.padEnd(18)
     console.log(`${idx}. [${year}] ${type} ${p.title}`)
@@ -197,7 +197,7 @@ async function handleRemove(indexStr: string | undefined): Promise<void> {
     process.exit(1)
   }
 
-  const year = pub.issued?.["date-parts"]?.[0]?.[0] ?? "????"
+  const year = pub.issued["date-parts"]?.[0][0] ?? pub.issued.status
   console.log(`\n  #${index}: [${year}] ${pub.title}\n`)
 
   const answer = (await prompt("Remove this publication? (y/N): ")).trim().toLowerCase()

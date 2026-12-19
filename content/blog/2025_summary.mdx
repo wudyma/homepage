@@ -23,7 +23,7 @@ export const pubs2025 = pubs
 
 export const pubs2026 = pubs
   .filter((pub) => {
-    const year = pub.issued?.["date-parts"]?.[0]?.[0]
+    const year = (pub["available-date"] ?? pub.issued)["date-parts"]?.[0]?.[0]
     const isNotArxivOnly = pub["container-title"] !== "arXiv"
     return (year === 2026 || year === "2026") && isNotArxivOnly
   })

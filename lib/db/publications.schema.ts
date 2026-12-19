@@ -11,12 +11,16 @@ export type Author = z.infer<typeof AuthorSchema>
 
 // ── Issued date ──────────────────────────────────────────────────────────────
 
-export const IssuedSchema = z.object({
+const DateSchema = z.object({
   "date-parts": z
     .array(z.tuple([z.coerce.number().int()]).rest(z.coerce.number().int().optional()))
     .min(1, "At least one date-part entry is required"),
-  status: z.string().optional(),
 })
+
+export const IssuedSchema = z.union([
+  DateSchema.extend({ status: z.string().optional() }),
+  z.object({ status: z.literal("accepted"), "date-parts": z.never().optional() }),
+])
 
 // ── Publication ──────────────────────────────────────────────────────────────
 
@@ -28,6 +32,7 @@ export const PublicationSchema = z.object({
   author: z.array(AuthorSchema).min(1, "At least one author is required"),
   "container-title": z.string().optional(),
   issued: IssuedSchema,
+  "available-date": DateSchema.optional(),
 
   // ── Identifiers ─────────────────────────────────────────────────────
   DOI: z.string().optional(),
@@ -51,6 +56,7 @@ export const PublicationSchema = z.object({
   "collection-title": z.string().optional(),
 
   // ── Links & metadata ────────────────────────────────────────────────
+  URL: z.url().optional(),
   "pdf-link": z.string().optional(),
   citekey: z.string().optional(),
   "citation-key": z

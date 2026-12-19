@@ -3,7 +3,14 @@ import { ArrowDown, ArrowUp, Download, Search } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useState } from "react"
 
-import { paperYear, paperType, paperLinks, type Paper } from "@/lib/papers"
+import {
+  compareYears,
+  paperYear,
+  paperType,
+  paperLinks,
+  paperStatus,
+  type Paper,
+} from "@/lib/papers"
 import { local, type LocaleProps } from "@/lib/profile"
 
 import Authors from "./academic/authors"
@@ -49,6 +56,8 @@ export function PaperEntry({
   detail = false,
 }: LocaleProps & { paper: Paper; citation?: string; detail?: boolean }) {
   const [open, toggle] = useState(detail)
+  const year = paperYear(p)
+  const status = paperStatus(p, zh)
   const title = detail ? (
     <h1 lang="en">{p.title}</h1>
   ) : (
@@ -63,14 +72,16 @@ export function PaperEntry({
         <Authors paper={p} />
       </p>
       <p>
-        <em>{p["container-title"] || p.publisher}</em> · {paperYear(p)}
-        {paperType(p) === "Preprint"
-          ? zh
-            ? " · 预印本"
-            : " · Preprint"
-          : p.issued.status
-            ? " · " + p.issued.status
-            : ""}
+        <em>{p["container-title"] || p.publisher}</em>
+        {paperType(p) === "Journal" && p.volume && p.page && (
+          <>
+            {" "}
+            {p.volume}
+            {p.issue && `(${p.issue})`}, {p.page.replace(/-+/, "–")}
+          </>
+        )}
+        {year && " · " + year}
+        {status && " · " + status}
       </p>
       <div className="paper-links">
         {paperLinks(p).map(([label, href]) => (
@@ -126,11 +137,12 @@ export function PublicationList({
     setTag(String(values.get("topic") ?? ""))
   }, [])
   const tags = [...new Set(publications.flatMap((p) => p.tags))].sort()
-  const years = [...new Set(publications.map(paperYear))].sort((a, b) => b - a)
+  const years = [...new Set(publications.map(paperYear))].sort(compareYears)
+  const accepted = zh ? "待刊" : "Accepted"
   const terms = normalize(search.trim()).split(/\s+/)
   const filtered = publications.filter((p) => {
     if (
-      (year && String(paperYear(p)) !== year) ||
+      (year && String(paperYear(p) ?? "accepted") !== year) ||
       (type && paperType(p) !== type) ||
       (tag && !p.tags.includes(tag))
     )
@@ -141,17 +153,20 @@ export function PublicationList({
         p.title,
         ...p.author.map((a) => a.given + " " + a.family),
         p["container-title"],
+        p["container-title-short"],
+        p.journalAbbreviation,
         p.DOI,
         p.arXiv,
         paperYear(p),
         paperType(p),
         p.issued.status,
+        paperStatus(p, zh),
         ...p.tags,
       ].join(" "),
     )
     return terms.every((term) => text.includes(term))
   })
-  filtered.sort((a, b) => (paperYear(b) - paperYear(a)) * (desc ? 1 : -1))
+  filtered.sort((a, b) => compareYears(paperYear(a), paperYear(b)) * (desc ? 1 : -1))
   const active = search || year || type || tag
   function downloadCitations() {
     const entries = filtered.map((p) => citations[p.id].trim()).join("\n") + "\n"
@@ -193,7 +208,9 @@ export function PublicationList({
             >
               <option value="">{zh ? "全部年份" : "All years"}</option>
               {years.map((y) => (
-                <option key={y}>{y}</option>
+                <option key={y ?? "accepted"} value={y ?? "accepted"}>
+                  {y ?? accepted}
+                </option>
               ))}
             </select>
             <select
@@ -269,7 +286,7 @@ export function PublicationList({
         <div key={p.id} className="paper-line">
           <div>
             {(i === 0 || paperYear(filtered[i - 1]) !== paperYear(p)) && showSearch && (
-              <h2>{paperYear(p)}</h2>
+              <h2>{paperYear(p) ?? accepted}</h2>
             )}
           </div>
           <PaperEntry paper={p} citation={citations[p.id]} zh={zh} />

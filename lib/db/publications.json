@@ -1,5 +1,31 @@
 [
   {
+    "type": "paper-conference",
+    "title": "Beyond Prediction: Extracting Preconditioning Structure from Fourier Neural Operators",
+    "author": [
+      {
+        "family": "Zhou",
+        "given": "Nan"
+      },
+      {
+        "family": "Wu",
+        "given": "Keke"
+      },
+      {
+        "family": "Ma",
+        "given": "Zheng"
+      }
+    ],
+    "container-title": "The Fifteenth International Conference on Learning Representations (ICLR)",
+    "abstract": "Neural operators provide rapid predictions, while classical iterative solvers deliver high-accuracy solutions, motivating growing interest in combining their strengths. Interpreting neural operators as learned approximations to inverse PDE operators naturally suggests Jacobian-based preconditioning. However, solution supervision alone does not ensure effective preconditioners, leading existing approaches to modify training objectives or impose additional constraints. Our theoretical analysis shows that Fourier neural operators (FNOs) trained for solution prediction can still contain recoverable preconditioning structure. Building on this insight, we introduce purification, a post-processing technique that extracts this structure from FNO Jacobians without retraining. Experiments on Poisson problems support our theoretical analysis. For Helmholtz problems, NOP reduces mean flexible GMRES (FGMRES) iterations by up to 12.4× compared with unpreconditioned FGMRES. For nonlinear convection–diffusion problems, NOP reduces mean cumulative GMRES iterations by up to 9.6× compared with unpreconditioned Newton–GMRES. These results offer a new perspective on how neural operators can enhance iterative solvers through structure extraction.",
+    "issued": {
+      "date-parts": [[2027]],
+      "status": "accepted"
+    },
+    "id": "257298f9-c10d-4b32-9716-097bcc89bfef",
+    "tags": ["Operator Learning", "Preconditioning", "Krylov subspace methods", "Spectral analysis"]
+  },
+  {
     "type": "article-journal",
     "title": "Schrödingerization as a Quantum Approach to CT-Based Proton Dose Calculation",
     "author": [
@@ -190,12 +216,14 @@
     ],
     "abstract": "Full waveform inversion (FWI) recovers subsurface velocity from seismic recordings by solving a severely ill-posed, nonconvex PDE-constrained optimization. Classical regularizers stabilize the inversion but fail to reproduce realistic geological structures; recent diffusion-prior methods improve realism at the cost of a fragile trade-off between data fidelity and prior consistency. We propose Decoupled Latent Optimization (DLO), which relaxes the standard latent-optimization formulation into a quadratic-penalty objective over an auxiliary physical variable and a latent variable. The data-fidelity gradient acts in physical space, the diffusion sampler contributes only through a decoded prior sample, and the standard smoothed-velocity initialization of classical FWI is preserved. On the OpenFWI benchmark, DLO outperforms classical regularizers and existing diffusion-based methods under clean, noisy, and missing-trace acquisitions. The prior, trained on 70*70 OpenFWI models, transfers directly to the Marmousi and Overthrust benchmarks, where DLO recovers intricate fault structures and remains robust to initialization smoothing and measurement noise. ",
     "issued": {
-      "date-parts": [[2026]]
+      "status": "accepted"
     },
-    "container-title": "arXiv",
-    "DOI": "10.48550/arXiv.2606.14139",
+    "container-title": "Communications in Computational Physics",
+    "container-title-short": "CiCP",
+    "journalAbbreviation": "Commun. Comput. Phys.",
     "arXiv": "2606.14139",
     "tags": [
+      "DLO",
       "Full-waveform inversion",
       "Diffusion models",
       "PDE-governed inverse problem",
@@ -353,14 +381,14 @@
         "given": "Zheng"
       }
     ],
-    "container-title": "arXiv",
-    "DOI": "10.48550/arxiv.2404.01163",
+    "container-title": "Communications in Mathematical Sciences",
+    "container-title-short": "CMS",
     "arXiv": "2404.01163",
     "abstract": "In this paper, we put forward a neural network framework to solve the nonlinear hyperbolic systems. This framework, named relaxation neural networks(RelaxNN), is a simple and scalable extension of physics-informed neural networks(PINN). It is shown later that a typical PINN framework struggles to handle shock waves that arise in hyperbolic systems' solutions. This ultimately results in the failure of optimization that is based on gradient descent in the training process. Relaxation systems provide a smooth asymptotic to the discontinuity solution, under the expectation that macroscopic problems can be solved from a microscopic perspective. Based on relaxation systems, the RelaxNN framework alleviates the conflict of losses in the training process of the PINN framework. In addition to the remarkable results demonstrated in numerical simulations, most of the acceleration techniques and improvement strategies aimed at the standard PINN framework can also be applied to the RelaxNN framework.",
     "issued": {
-      "date-parts": [["2024"]]
+      "status": "accepted"
     },
-    "journalAbbreviation": "arXiv",
+    "journalAbbreviation": "Commun. Math. Sci.",
     "id": "b1dbf591-6c07-4016-9539-ccad0d3845f3",
     "tags": ["Shocks", "Conservation Laws", "PINNs"]
   },
@@ -386,14 +414,21 @@
       }
     ],
     "container-title": "Communications in Computational Physics",
-    "DOI": "10.48550/arxiv.2505.14144",
+    "container-title-short": "CiCP",
+    "DOI": "10.4208/cicp.oa-2025-0140",
+    "URL": "https://www.global-sci.com/cicp/article/view/24780",
     "arXiv": "2505.14144",
     "abstract": "The Gray Radiative Transfer Equations (GRTEs) are high-dimensional, multiscale problems that pose significant computational challenges for traditional numerical methods. Current deep learning approaches, including Physics-Informed Neural Networks (PINNs) and Asymptotically Preserving Neural Networks (APNNs), are largely restricted to low-dimensional or linear GRTEs. To address these challenges, we propose the Radiative Transfer Asymptotically Preserving Neural Network (RT-APNN), an innovative framework extending APNNs. RT-APNN integrates multiple neural networks into a cohesive architecture, reducing training time while ensuring high solution accuracy. Advanced techniques such as pre-training and Markov Chain Monte Carlo (MCMC) adaptive sampling are employed to tackle the complexities of long-term simulations and intricate boundary conditions. RT-APNN is the first deep learning method to successfully simulate the Marshak wave problem. Numerical experiments demonstrate its superiority over existing methods, including APNNs and MD-APNNs, in both accuracy and computational efficiency. Furthermore, RT-APNN excels at solving high-dimensional, nonlinear problems, underscoring its potential for diverse applications in science and engineering.",
     "issued": {
-      "date-parts": [[2026]],
-      "status": "to appear"
+      "date-parts": [[2027]]
+    },
+    "available-date": {
+      "date-parts": [[2026, 9, 14]]
     },
     "journalAbbreviation": "Commun. Comput. Phys.",
+    "volume": "41",
+    "issue": "2",
+    "page": "620-654",
     "id": "576e039b-72a9-45e6-afe6-46f4d94f7492",
     "tags": ["APNNs", "RT-APNN", "Gray-RTE"]
   },
