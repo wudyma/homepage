@@ -8,7 +8,7 @@ import { Intro, Heading } from "./ui"
 export function Resources({ zh = false }: LocaleProps) {
   return (
     <>
-      <Intro title={zh ? "学术资源" : "Resources"} />
+      <Intro field="resources" title={zh ? "学术资源" : "Resources"} />
       <section className="block-section">
         <Heading href="/docs" more={zh ? "全部笔记" : "All notes"}>
           {zh ? "研究笔记" : "Research notes"}

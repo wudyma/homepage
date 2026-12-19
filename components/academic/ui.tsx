@@ -1,6 +1,8 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
+import SectionArt, { type Field } from "./section-art"
+
 export function Heading({
   children,
   href,
@@ -21,11 +23,22 @@ export function Heading({
     </div>
   )
 }
-export function Intro({ title, children }: { title: string; children?: React.ReactNode }) {
+export function Intro({
+  title,
+  children,
+  field,
+}: {
+  title: string
+  children?: React.ReactNode
+  field?: Field
+}) {
   return (
-    <div className="intro">
-      <h1>{title}</h1>
-      {children && <p>{children}</p>}
+    <div className={field ? "intro illustrated" : "intro"}>
+      <div>
+        <h1>{title}</h1>
+        {children && <p>{children}</p>}
+      </div>
+      {field && <SectionArt field={field} />}
     </div>
   )
 }

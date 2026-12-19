@@ -8,7 +8,7 @@ export async function Talks({ zh = false }: LocaleProps) {
   const items = await materials("talks")
   return (
     <>
-      <Intro title={zh ? "学术报告" : "Talks"}>
+      <Intro field="talks" title={zh ? "学术报告" : "Talks"}>
         {zh
           ? "研讨会与学术会议的演示文稿和源文件。"
           : "Slides and source files from seminars and conferences."}

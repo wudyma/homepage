@@ -22,7 +22,9 @@ export default function Page() {
 
   return (
     <>
-      <Intro title="Writing">Technical guides and annual reviews.</Intro>
+      <Intro field="writing" title="Writing">
+        Technical guides and annual reviews.
+      </Intro>
       <section className="block-section">
         {posts.map((post) => (
           <Link key={post.url} href={post.url} className="archive-line">

@@ -7,6 +7,8 @@ const vertex = `#version 300 es
  uniform float field;
  uniform bool paper;
  uniform int mode;
+ uniform int spacing;
+ uniform float glowScale;
 
  out vec3 light;
  out float softness;
@@ -20,7 +22,7 @@ const vertex = `#version 300 es
    return mix(mix(a,b,smoothstep(.08,.45,u)),mix(c,d,smoothstep(.7,.96,u)),smoothstep(.44,.75,u));
  }
  void main(){
-  int id=gl_VertexID;
+  int id=gl_VertexID*spacing;
   float i=float(id);
   float j=float(id/672);
   float r=hash(i+3.);
@@ -40,10 +42,13 @@ const vertex = `#version 300 es
   float dep=sin(b)*.23+.18*cos(2.*a+1.2*s+k+.39*wob)+.064*sin(3.*a-1.42*s);
   vec3 p=vec3(cos(a)*rad+.043*sin(4.*a+s),sin(a)*rad*.803+dep*.85+swirl*.045,dep*.91+.29*sin(a+2.*s+k)+.12*cos(3.*a+.3*tx));
   // The three families share coordinates, so the surface can change continuously.
-  vec3 lissa=vec3(1.07*cos(a)+.204*cos(a)*cos(2.68*s+2.*a+tx),.64*sin(2.*a)+.22*sin(2.68*s+2.*a+tx),.42*sin(a)+.20*cos(2.68*s+2.*a+tx));
-  vec3 fan=vec3(cos(a),sin(a),0.)*(.915+.18*cos(5.*a+.7*s+tx)+.135*cos(2.9*s+2.*a)) + vec3(.05*sin(2.*a),.14*sin(3.*a+2.7*s),.3*cos(5.*a+1.7*s-tx));
-  p=mix(p,lissa*.976,smoothstep(0.,1.,k));
-  p=mix(p,fan,.85*smoothstep(0.,1.,-k));
+  if(k>0.){
+    vec3 lissa=vec3(1.07*cos(a)+.204*cos(a)*cos(2.68*s+2.*a+tx),.64*sin(2.*a)+.22*sin(2.68*s+2.*a+tx),.42*sin(a)+.20*cos(2.68*s+2.*a+tx));
+    p=mix(p,lissa*.976,smoothstep(0.,1.,k));
+  }else if(k<0.){
+    vec3 fan=vec3(cos(a),sin(a),0.)*(.915+.18*cos(5.*a+.7*s+tx)+.135*cos(2.9*s+2.*a)) + vec3(.05*sin(2.*a),.14*sin(3.*a+2.7*s),.3*cos(5.*a+1.7*s-tx));
+    p=mix(p,fan,.85*smoothstep(0.,1.,-k));
+  }
   p.xz=turn(rot.x+.21*sin(tx*.62)+.04*k)*p.xz;
   p.yz=turn(rot.y+.18*sin(tx*.72))*p.yz;
   p.xy=turn(-.48+.45*k-.38*k*k+.135*sin(tx*.59))*p.xy;
@@ -90,10 +95,15 @@ const vertex = `#version 300 es
     strength*=mode==4?1.25:mode==0?1.12:.9;
   }
   float resolution=clamp(px,.63,2.18);
-  float pointSize=max(1.25,diameter*resolution);
-  light=tint*depth*strength*min(1.,pow(px*diameter/pointSize,2.));
-  gl_PointSize=pointSize;
-  softness=mode==4?0.:mode>=2?10.:3.;
+  // Keep the projected particle area constant as the sampling interval changes.
+  float area=mode<2?float(spacing):1.;
+  float pointSize=max(1.25,diameter*resolution*sqrt(area));
+  light=tint*depth*strength*min(1.,area*pow(px*diameter/pointSize,2.));
+  // Crop the sub-pixel-intensity tails of the two Gaussian glows. Rescale
+  // the exponent so the remaining samples keep their original brightness.
+  float crop=mode==2?.60:mode==3?.55:1.;
+  gl_PointSize=pointSize*crop*(mode==2||mode==3?glowScale:1.);
+  softness=mode==4?0.:mode>=2?10.*crop*crop:3.;
   gl_Position=vec4(v*vec2(1.,-1.)*screen*.636/size,0.,1.);
  }`
 const fragment = `#version 300 es
@@ -133,18 +143,37 @@ function createRenderer(canvas: HTMLCanvasElement) {
   }
   gl.useProgram(program)
   const params = Object.fromEntries(
-    ["size", "clock", "field", "rot", "mode", "paper"].map((name) => [
+    ["size", "clock", "field", "rot", "mode", "paper", "spacing", "glowScale"].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ]),
   )
   gl.enable(gl.BLEND)
+  // Both glow layers are diffuse. Composite them on the GPU before adding fine detail.
+  const glowSize = 288
+  const glow = gl.createFramebuffer()
+  const buffer = gl.createRenderbuffer()
+  if (glow && buffer) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, glow)
+    gl.bindRenderbuffer(gl.RENDERBUFFER, buffer)
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, glowSize, glowSize)
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer)
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null)
+  }
+  const useGlow =
+    glow && buffer && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   // Surface samples, stray particles, two glow radii, and continuous contour lines.
   const counts = [672 * 248, 58000, 15000, 2400, 512 * 152]
+  const layer = (mode: number, spacing: number) => {
+    gl.uniform1i(params.mode, mode)
+    gl.uniform1i(params.spacing, spacing)
+    gl.drawArrays(mode === 4 ? gl.LINE_STRIP : gl.POINTS, 0, Math.floor(counts[mode] / spacing))
+  }
   return {
-    draw(time: number, field: number, x: number, y: number, light: boolean) {
-      gl.viewport(0, 0, canvas.width, canvas.height)
+    draw(time: number, field: number, x: number, y: number, light: boolean, spacing: number) {
       gl.uniform2f(params.size, canvas.width, canvas.height)
+      gl.uniform1f(params.glowScale, useGlow ? glowSize / canvas.width : 1)
       gl.uniform1f(params.field, field)
       gl.uniform1f(params.clock, time)
       gl.uniform2f(params.rot, x, y)
@@ -156,13 +185,36 @@ function createRenderer(canvas: HTMLCanvasElement) {
         gl.blendFunc(gl.ONE, gl.ONE)
         gl.clearColor(0, 0, 0, 1)
       }
+      if (useGlow) gl.bindFramebuffer(gl.FRAMEBUFFER, glow)
+      const size = useGlow ? glowSize : canvas.width
+      gl.viewport(0, 0, size, size)
       gl.clear(gl.COLOR_BUFFER_BIT)
-      for (let i = 0; i < counts.length; i++) {
-        gl.uniform1i(params.mode, i)
-        gl.drawArrays(i === 4 ? gl.LINE_STRIP : gl.POINTS, 0, counts[i])
+      layer(2, 1)
+      layer(3, 1)
+      if (useGlow) {
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null)
+        gl.blitFramebuffer(
+          0,
+          0,
+          size,
+          size,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+          gl.COLOR_BUFFER_BIT,
+          gl.LINEAR,
+        )
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+        gl.viewport(0, 0, canvas.width, canvas.height)
       }
+      layer(0, spacing)
+      layer(1, spacing)
+      layer(4, spacing)
     },
     dispose() {
+      gl.deleteRenderbuffer(buffer)
+      gl.deleteFramebuffer(glow)
       gl.useProgram(null)
       gl.deleteProgram(program)
     },
@@ -170,6 +222,14 @@ function createRenderer(canvas: HTMLCanvasElement) {
 }
 
 type Frame = { scene: number; light: boolean; playing: boolean }
+
+// Use full detail until sustained frame times show the device needs a lighter pass.
+const quality = [
+  { spacing: 1, maxSize: 1440 },
+  { spacing: 2, maxSize: 1152 },
+  { spacing: 3, maxSize: 1008 },
+  { spacing: 4, maxSize: 840 },
+]
 
 export function animateOrbit(
   canvas: HTMLCanvasElement,
@@ -179,6 +239,12 @@ export function animateOrbit(
   const media = matchMedia("(prefers-reduced-motion: reduce)")
   let renderer: ReturnType<typeof createRenderer> = null
   let options = initial
+  let width = 0
+  let paintedLight: boolean | undefined
+  let level = 0
+  let elapsed = 0
+  let frames = 0
+  let fastWindows = 0
   let angle = 0,
     elevation = 0,
     time = 0,
@@ -190,53 +256,86 @@ export function animateOrbit(
     progress = 1
   let press: { x: number; y: number; id: number } | undefined
 
+  function trackFrame(seconds: number) {
+    // Ignore isolated stalls and require extra headroom before restoring detail.
+    elapsed += Math.min(seconds, 0.04)
+    if (++frames < 12) return
+    const fps = frames / elapsed
+    fastWindows = fps > 75 ? fastWindows + 1 : 0
+    if (fps < 54 && level < quality.length - 1) level++
+    if (fastWindows >= 10 && level > 0) {
+      level--
+      fastWindows = 0
+    }
+    elapsed = frames = 0
+  }
+
   function draw() {
-    if (!renderer || !visible) return
-    const size = Math.min(
-      1440,
-      Math.max(560, Math.round(canvas.clientWidth * Math.max(1.35, devicePixelRatio))),
-    )
+    if (!renderer) return
+    const { spacing, maxSize } = quality[options.playing || press ? level : 0]
+    const scale = Math.min(2, Math.max(1.35, devicePixelRatio))
+    const size = Math.min(maxSize, Math.max(560, Math.round(width * scale)))
     if (canvas.width !== size || canvas.height !== size) {
       canvas.width = size
       canvas.height = size
     }
-    renderer.draw(time, field, angle, elevation, options.light)
+    renderer.draw(time, field, angle, elevation, options.light, spacing)
+    if (paintedLight !== options.light) {
+      // Only switch compositing modes once the canvas has the matching clear color.
+      canvas.toggleAttribute("data-dark", !options.light)
+      if (paintedLight === undefined) onReady(true)
+      paintedLight = options.light
+    }
   }
 
   function tick(now: number) {
-    if (now - last < 30) {
-      raf = requestAnimationFrame(tick)
-      return
-    }
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
     last = now
-    if (options.playing) time += 0.84 * dt
+    if (options.playing) {
+      if (dt) trackFrame(dt)
+      time += 0.84 * dt
+    }
     if (progress < 1) {
       progress = Math.min(1, progress + dt / 1.13)
       const a = progress ** 3 * (progress * (progress * 6 - 15) + 10)
       field = source + (options.scene - source) * a
     }
     draw()
-    if (options.playing || progress < 1) raf = requestAnimationFrame(tick)
+    raf = options.playing ? requestAnimationFrame(tick) : 0
   }
 
-  function schedule() {
+  function stop() {
     cancelAnimationFrame(raf)
-    if (!renderer || !visible || document.hidden || document.querySelector("dialog[open]")) return
+    raf = 0
+    elapsed = frames = fastWindows = 0
+  }
+
+  // Resize, theme and pointer events may all arrive in one display frame.
+  function schedule() {
+    if (
+      !renderer ||
+      !visible ||
+      !width ||
+      document.hidden ||
+      document.querySelector("dialog[open]")
+    ) {
+      stop()
+      return
+    }
+    if (raf) return
     last = 0
-    draw()
-    if (options.playing || progress < 1) raf = requestAnimationFrame(tick)
+    raf = requestAnimationFrame(tick)
   }
 
   function init() {
     if (!renderer) renderer = createRenderer(canvas)
-    onReady(Boolean(renderer))
     schedule()
   }
   function lost(e: Event) {
     e.preventDefault()
-    cancelAnimationFrame(raf)
+    stop()
     renderer = null
+    paintedLight = undefined
     onReady(false)
   }
   function start(e: PointerEvent) {
@@ -245,12 +344,12 @@ export function animateOrbit(
     canvas.setPointerCapture(e.pointerId)
   }
   function move(e: PointerEvent) {
-    if (press?.id !== e.pointerId) return
-    angle += ((e.clientX - press.x) * 4) / canvas.clientWidth
-    elevation += ((e.clientY - press.y) * 3) / canvas.clientWidth
+    if (press?.id !== e.pointerId || !width) return
+    angle += ((e.clientX - press.x) * 4) / width
+    elevation += ((e.clientY - press.y) * 3) / width
     press.x = e.clientX
     press.y = e.clientY
-    if (!options.playing) schedule()
+    if (!raf) schedule()
   }
   function reset() {
     angle = elevation = 0
@@ -264,7 +363,11 @@ export function animateOrbit(
     else schedule()
   })
   intersection.observe(canvas)
-  const resize = new ResizeObserver(schedule)
+  const resize = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width < width * 0.75) level = 0
+    width = Math.round(entry.contentRect.width)
+    schedule()
+  })
   resize.observe(canvas)
   canvas.addEventListener("pointerdown", start, { signal })
   canvas.addEventListener("pointermove", move, { signal })
@@ -272,6 +375,7 @@ export function animateOrbit(
     "lostpointercapture",
     () => {
       press = undefined
+      if (!options.playing && level > 0) schedule()
     },
     { signal },
   )
@@ -279,7 +383,13 @@ export function animateOrbit(
   canvas.addEventListener("webglcontextlost", lost, { signal })
   canvas.addEventListener("webglcontextrestored", init, { signal })
   document.addEventListener("visibilitychange", schedule, { signal })
-  document.addEventListener("toggle", schedule, { signal, capture: true })
+  document.addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target instanceof HTMLDialogElement) schedule()
+    },
+    { signal, capture: true },
+  )
 
   return {
     update(next: Frame) {
@@ -297,7 +407,7 @@ export function animateOrbit(
       events.abort()
       intersection.disconnect()
       resize.disconnect()
-      cancelAnimationFrame(raf)
+      stop()
       renderer?.dispose()
     },
   }

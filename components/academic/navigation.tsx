@@ -3,7 +3,7 @@ import { ArrowUpRight, Contrast, Menu, Monitor, Moon, Sun, X } from "lucide-reac
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
   DropdownMenu,
@@ -53,6 +53,29 @@ export default function Navigation({ zh = false }: LocaleProps) {
   const active = ["/talks", "/bio", "/blog"].some((prefix) => path.startsWith(prefix))
     ? "resources"
     : path.split("/")[1]
+  const mast = useRef<HTMLElement>(null)
+  const [pinned, setPinned] = useState(false)
+  useEffect(() => {
+    const header = mast.current!
+    const shortcuts = home ? document.getElementById("home-nav") : null
+    let headerVisible = true
+    let shortcutsVisible = false
+    // On short screens the shortcuts can start below the fold. Keep a way
+    // to navigate whenever both the header and the shortcut row are out of reach.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === header) headerVisible = entry.intersectionRatio >= 0.5
+          else shortcutsVisible = entry.intersectionRatio >= 0.8
+        }
+        setPinned(!headerVisible && !shortcutsVisible)
+      },
+      { threshold: [0.5, 0.8] },
+    )
+    observer.observe(header)
+    if (shortcuts) observer.observe(shortcuts)
+    return () => observer.disconnect()
+  }, [home])
   const menu = useRef<HTMLDialogElement>(null)
   const close = () => menu.current?.close()
   const links = sections.map(([slug, en, cn]) => (
@@ -66,13 +89,17 @@ export default function Navigation({ zh = false }: LocaleProps) {
     </Link>
   ))
   return (
-    <header className={home ? "mast home-mast" : "mast"}>
+    <header ref={mast} className={home ? "mast home-mast" : "mast"} data-pinned={pinned}>
       <div className="frame mast-inner">
-        <Link href={local(zh)} className="signature" aria-label={zh ? "马征主页" : "Zheng Ma home"}>
+        <Link
+          href={home ? "#top" : local(zh)}
+          className="signature"
+          aria-label={zh ? "马征主页" : "Zheng Ma home"}
+        >
           <Seal />
           <span lang="zh-CN">马征</span>
         </Link>
-        {!home && <nav aria-label={zh ? "主导航" : "Primary"}>{links}</nav>}
+        {(!home || pinned) && <nav aria-label={zh ? "主导航" : "Main navigation"}>{links}</nav>}
         <div className="tools">
           <Link
             lang={zh ? "en" : "zh-CN"}

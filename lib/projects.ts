@@ -1,9 +1,64 @@
 import { github } from "./profile"
+
+export const deepRteResources = [
+  {
+    key: "Code",
+    name: ["DeepRTE source code", "DeepRTE 源代码"],
+    format: "JAX",
+    href: github + "/deeprte",
+  },
+  {
+    key: "Models",
+    name: ["Pre-trained models", "预训练模型"],
+    format: "Hugging Face",
+    href: "https://huggingface.co/mazhengcn/deeprte",
+  },
+  {
+    key: "Dataset",
+    name: ["Radiative transfer dataset", "辐射输运数据集"],
+    format: "Hugging Face",
+    href: "https://huggingface.co/datasets/mazhengcn/rte-dataset",
+  },
+  {
+    key: "Guide",
+    name: ["DeepRTE user guide", "DeepRTE 使用指南"],
+    format: "EN",
+    href: "/blog/deeprte",
+  },
+] as const
+
+export const researchTopics = {
+  mathematics: {
+    mark: 0,
+    name: ["Computational mathematics", "计算数学"],
+    description: [
+      "I study fast spectral algorithms for the Boltzmann equation, uncertainty quantification and numerical schemes that remain accurate as transport approaches diffusion.",
+      "我研究玻尔兹曼方程的快速谱算法、不确定性量化，以及输运过程趋近扩散极限时仍能保持精度的数值格式。",
+    ],
+  },
+  machineLearning: {
+    mark: 1,
+    name: ["Scientific machine learning", "科学机器学习"],
+    description: [
+      "I study how neural networks learn different frequencies and how to incorporate physical structure into neural operators and generative models for forward and inverse problems.",
+      "我研究神经网络学习不同频率的规律，以及如何将物理结构融入神经算子和生成模型，求解偏微分方程正反问题。",
+    ],
+  },
+  quantum: {
+    mark: 2,
+    name: ["Quantum scientific computing", "量子科学计算"],
+    description: [
+      "I explore how to represent differential equations as quantum dynamics and how to implement, test and interpret those algorithms in scientific software.",
+      "我探索如何将微分方程表示为量子演化，以及如何在科学计算软件中实现、检验与解释量子算法。",
+    ],
+  },
+} as const
+
 export const projects = [
   {
     slug: "deeprte",
     name: ["DeepRTE", "DeepRTE"],
-    topic: ["Scientific machine learning", "科学机器学习"],
+    topic: "machineLearning",
     summary: [
       "DeepRTE learns how radiation travels through a medium, so a new light source can be tested without solving the transport equation from scratch.",
       "DeepRTE 学习光在介质中的传播规律。改变入射光源后，可以直接预测辐射场，省去从头求解输运方程的过程。",
@@ -18,17 +73,14 @@ export const projects = [
     ],
     papers: ["9e940c07-a813-4198-910e-eebc28675dba", "576e039b-72a9-45e6-afe6-46f4d94f7492"],
     links: [
-      ["Code", github + "/deeprte"],
-      ["Models", "https://huggingface.co/mazhengcn/deeprte"],
-      ["Dataset", "https://huggingface.co/datasets/mazhengcn/rte-dataset"],
-      ["Guide", "/blog/deeprte"],
+      ...deepRteResources.map(({ key, href }) => [key, href] as const),
       ["Talk", "https://zheng-talks.netlify.app/2026-07-19/"],
     ],
   },
   {
     slug: "quantum",
     name: ["Proton transport", "质子输运"],
-    topic: ["Quantum scientific computing", "量子科学计算"],
+    topic: "quantum",
     summary: [
       "We use CT data to study how a quantum algorithm could estimate where protons deposit energy in tissue.",
       "我们以 CT 图像为基础，研究如何用量子算法计算质子在组织中的能量沉积与剂量分布。",
@@ -47,7 +99,7 @@ export const projects = [
   {
     slug: "apnn",
     name: ["Multiscale kinetics", "多尺度动理学"],
-    topic: ["Computational mathematics", "计算数学"],
+    topic: "mathematics",
     summary: [
       "We design neural networks that recover the diffusion equation as particle collisions become more frequent.",
       "我们把动理学方程的多尺度结构写入神经网络，让模型在粒子碰撞越来越频繁时仍能得到正确的扩散极限。",
@@ -74,7 +126,7 @@ export const projects = [
   {
     slug: "inverse",
     name: ["Inverse problems", "反问题"],
-    topic: ["Scientific machine learning", "科学机器学习"],
+    topic: "machineLearning",
     summary: [
       "We use diffusion models to reconstruct underground wave speeds from seismic records when the data alone admit several solutions.",
       "不同的地下结构可能产生相似的地震记录。我们用扩散模型提供地质先验，帮助重建地下波速分布。",

@@ -17,7 +17,7 @@ const citations = Object.fromEntries(pubs.map((p) => [p.id, bibtex([p])]))
 export function Publications({ zh = false }: LocaleProps) {
   return (
     <>
-      <Intro title={zh ? "论文" : "Publications"} />
+      <Intro field="publications" title={zh ? "论文" : "Publications"} />
       <PublicationList publications={pubs} citations={citations} zh={zh} />
     </>
   )

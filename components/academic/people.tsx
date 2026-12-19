@@ -10,7 +10,7 @@ import { Intro, Heading, Links } from "./ui"
 export function People({ zh = false }: LocaleProps) {
   return (
     <>
-      <Intro title={zh ? "团队" : "People"}>
+      <Intro field="people" title={zh ? "团队" : "People"}>
         {zh
           ? "我在上海交通大学指导的学生和研究人员。"
           : "Students and researchers I have supervised at Shanghai Jiao Tong University."}

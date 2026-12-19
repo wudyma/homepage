@@ -4,12 +4,14 @@ import Link from "next/link"
 import { describe, materials } from "@/lib/materials"
 import { pageMetadata } from "@/lib/metadata"
 import { email, github, university, local, type LocaleProps } from "@/lib/profile"
-import { projects, projectLinks } from "@/lib/projects"
+import { projects, projectLinks, researchTopics } from "@/lib/projects"
 import { selectedPapers } from "@/lib/selection"
 
 import Diagram from "./diagram"
 import Overview from "./orbit"
 import { SelectedPapers } from "./papers"
+import Seal from "./seal"
+import { ResourceLinks } from "./software"
 import { Heading, Links } from "./ui"
 import Wordmark from "./wordmark"
 
@@ -105,14 +107,14 @@ export default async function Home({ zh = false }: LocaleProps) {
             <p>{intro[l]}</p>
           </section>
         }
-        index={projects.map((project, i) => ({
+        index={projects.map((project) => ({
           slug: project.slug,
           body: (
             <>
               <summary>
-                <span className="serial">{String(i + 1).padStart(2, "0")}</span>
+                <Seal mode={researchTopics[project.topic].mark} />
                 <span>{project.name[l]}</span>
-                <small>{project.topic[l]}</small>
+                <small>{researchTopics[project.topic].name[l]}</small>
                 <i aria-hidden="true" />
               </summary>
               <div className="project-more">
@@ -133,22 +135,26 @@ export default async function Home({ zh = false }: LocaleProps) {
         }))}
       />
       <div className="frame home-sections">
-        <section className="block-section">
-          <Heading>{zh ? "近期动态" : "Recent highlights"}</Heading>
-          {news.map(([date, type, kind, en, cn, url]) => (
-            <a key={url} href={url} className="archive-line update">
-              <time dateTime={date}>{date.replace("-", ".")}</time>
-              <span className="label">{zh ? kind : type}</span>
-              <span>{zh ? cn : en}</span>
-              <ArrowUpRight />
-            </a>
-          ))}
+        <section className="block-section home-chapter">
+          <Heading>{zh ? "近期动态" : "Highlights"}</Heading>
+          <div className="home-entries">
+            {news.map(([date, type, kind, en, cn, url]) => (
+              <a key={url} href={url} className="archive-line update">
+                <time dateTime={date}>{date.replace("-", ".")}</time>
+                <span className="label">{zh ? kind : type}</span>
+                <span>{zh ? cn : en}</span>
+                <ArrowUpRight />
+              </a>
+            ))}
+          </div>
         </section>
-        <section className="block-section">
+        <section className="block-section home-chapter">
           <Heading href={local(zh, "/publications")} more={zh ? "全部论文" : "All publications"}>
             {zh ? "代表论文" : "Selected publications"}
           </Heading>
-          <SelectedPapers zh={zh} ids={selectedPapers} />
+          <div className="home-entries">
+            <SelectedPapers zh={zh} ids={selectedPapers} />
+          </div>
         </section>
 
         <div className="home-pair">
@@ -157,7 +163,7 @@ export default async function Home({ zh = false }: LocaleProps) {
               {zh ? "教学" : "Teaching"}
             </Heading>
             {courses.slice(0, 4).map((course) => (
-              <a key={course.id} href={course.slidesUrl} className="archive-line course">
+              <a key={course.id} href={course.slidesUrl} className="archive-line">
                 <span>{describe(course, zh).title}</span>
                 {course.language && (
                   <span className="course-lang">{course.language.split("-")[0]}</span>
@@ -167,29 +173,10 @@ export default async function Home({ zh = false }: LocaleProps) {
             ))}
           </section>
           <section className="block-section">
-            <Heading href={local(zh, "/software")} more={zh ? "软件与数据" : "Software & data"}>
+            <Heading href={local(zh, "/software")} more={zh ? "科研软件" : "Software"}>
               {zh ? "开放资源" : "Open resources"}
             </Heading>
-            <a href={github + "/deeprte"} className="archive-line">
-              <span>
-                DeepRTE
-                <small>
-                  {zh
-                    ? "稳态辐射输运的神经算子与训练代码"
-                    : "Neural operators for steady radiative transfer"}
-                </small>
-              </span>
-              <ArrowUpRight />
-            </a>
-            <Link href="/blog/deeprte" className="archive-line">
-              <span>
-                {zh ? "DeepRTE 使用指南" : "DeepRTE guide"}
-                <small>
-                  {zh ? "数据集、模型参数与运行示例" : "Datasets, model parameters and examples"}
-                </small>
-              </span>
-              <ArrowUpRight />
-            </Link>
+            <ResourceLinks zh={zh} />
           </section>
         </div>
         <section className="block-section connect">
