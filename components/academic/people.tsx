@@ -30,6 +30,10 @@ export function People({ zh = false }: LocaleProps) {
             {students
               .filter((s) => s.status === status)
               .map((person) => {
+                const [start, end] = person.period
+                const period = zh
+                  ? `${start} 年${end ? `至 ${end} 年` : "至今"}`
+                  : `${start} - ${end ?? "present"}`
                 const papers = pubs.filter((p) =>
                   p.author.some((author) => author.given + " " + author.family === person.name),
                 )
@@ -37,7 +41,7 @@ export function People({ zh = false }: LocaleProps) {
                   <article key={person.name}>
                     <Image src={person.avatar} alt="" width={80} height={80} />
                     <div>
-                      <h3>{person.name}</h3>
+                      <h3>{zh ? person.nameZh : person.name}</h3>
                       <p>
                         {person.type === "phd"
                           ? zh
@@ -46,9 +50,9 @@ export function People({ zh = false }: LocaleProps) {
                           : zh
                             ? "博士后"
                             : "Postdoc"}{" "}
-                        · {person.period}
+                        · {period}
                       </p>
-                      {person.position && <p>{person.position}</p>}
+                      {person.position && <p>{person.position[zh ? 1 : 0]}</p>}
                       {papers.length > 0 && (
                         <details>
                           <summary>
