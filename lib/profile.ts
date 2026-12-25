@@ -1,6 +1,12 @@
 export const email = "zhengma@sjtu.edu.cn"
 export const github = "https://github.com/wudyma"
 export const university = "Shanghai Jiao Tong University"
+export function cvFiles(zh: boolean) {
+  return zh
+    ? { full: "/cv-zh.pdf", short: "/cv-short-zh.pdf" }
+    : { full: "/cv.pdf", short: "/cv-short.pdf" }
+}
+
 export const sections = [
   ["research", "Research", "研究"],
   ["publications", "Publications", "论文"],

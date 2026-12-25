@@ -837,6 +837,10 @@ html:has(.site-menu[open]) {
   justify-self: center;
   border-radius: 50%;
 }
+.cv-editions small {
+  color: var(--soft);
+  font-size: 14px;
+}
 .people {
   display: grid;
   grid-template-columns: 1fr 1fr;

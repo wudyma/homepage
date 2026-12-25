@@ -43,6 +43,22 @@ assert(existsSync(join(root, "index.html")), "Run bun run build first")
 const origin = "https://example.test"
 const files = new Set<string>()
 for (const path of globSync("**/*.html", { cwd: root })) files.add(path)
+for (const [home, bio, full, short] of [
+  ["index.html", "bio.html", "/cv.pdf", "/cv-short.pdf"],
+  ["zh.html", "zh/bio.html", "/cv-zh.pdf", "/cv-short-zh.pdf"],
+]) {
+  for (const [page, expected] of [
+    [home, [full]],
+    [bio, [full, short]],
+  ] as const) {
+    const html = readFileSync(join(root, page), "utf8")
+    const links = [...html.matchAll(/<a\b[^>]*?\bhref="(\/cv[^"]*\.pdf)"/gi)].map((m) => m[1])
+    assert.deepEqual(links, expected, "Wrong CV links on " + page)
+  }
+  for (const path of [full, short]) {
+    assert.equal(readFileSync(join("public", path)).toString("ascii", 0, 5), "%PDF-", path)
+  }
+}
 const broken = new Set<string>(),
   pdfs = new Set<string>()
 let equations = 0

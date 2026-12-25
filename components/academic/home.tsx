@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { describe, materials } from "@/lib/materials"
 import { pageMetadata } from "@/lib/metadata"
-import { email, github, university, local, type LocaleProps } from "@/lib/profile"
+import { cvFiles, email, github, university, local, type LocaleProps } from "@/lib/profile"
 import { projects, projectLinks, researchTopics } from "@/lib/projects"
 import { selectedPapers } from "@/lib/selection"
 
@@ -104,9 +104,9 @@ export default async function Home({ zh = false }: LocaleProps) {
               <Link href={local(zh, "/bio")}>
                 {zh ? "简介" : "Bio"} <ArrowUpRight />
               </Link>
-              <Link href="/cv.pdf" prefetch={false}>
+              <a href={cvFiles(zh).full} type="application/pdf">
                 {zh ? "简历" : "CV"} <ArrowUpRight />
-              </Link>
+              </a>
               <a href={github}>
                 GitHub <ArrowUpRight />
               </a>

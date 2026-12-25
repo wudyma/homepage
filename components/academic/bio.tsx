@@ -1,6 +1,7 @@
+import { ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 
-import { email, local, university, github, type LocaleProps } from "@/lib/profile"
+import { cvFiles, email, local, university, github, type LocaleProps } from "@/lib/profile"
 import portrait from "@/public/portrait.jpg"
 
 import { Intro, Heading, Links } from "./ui"
@@ -23,6 +24,7 @@ const milestones = [
   ],
 ]
 export function Bio({ zh = false }: LocaleProps) {
+  const cv = cvFiles(zh)
   return (
     <>
       <div className="bio-head">
@@ -36,9 +38,19 @@ export function Bio({ zh = false }: LocaleProps) {
             items={[
               [email, "mailto:" + email],
               ["GitHub", github],
-              [zh ? "简历 PDF · 2025 年 9 月" : "CV PDF · Sep 2025", "/cv.pdf"],
             ]}
           />
+          <div className="inline-links cv-editions">
+            <a href={cv.full} type="application/pdf">
+              {zh ? "完整简历 · 6 页" : "Full CV · 6 pages"} <ArrowUpRight />
+            </a>
+            <a href={cv.short} type="application/pdf">
+              {zh ? "简历精选 · 2 页" : "Short CV · 2 pages"} <ArrowUpRight />
+            </a>
+            <small>
+              PDF · <time dateTime="2026-12">{zh ? "2026 年 12 月" : "Dec 2026"}</time>
+            </small>
+          </div>
         </div>
         <Image
           src={portrait}

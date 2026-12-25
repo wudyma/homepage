@@ -28,7 +28,8 @@ Set `SITE_URL` to the public HTTPS origin when building for a custom domain. The
 ## Editing
 
 - English routes live in `app/(home)`, Chinese routes in `app/zh`. Shared page components are in `components/academic`. Each layout uses the document language for its own section.
-- Edit identity and navigation in `lib/profile.ts`, highlights in `components/academic/home.tsx`, and the biography and CV date in `components/academic/bio.tsx`. Replace `public/cv.pdf` only when the new CV is ready.
+- Edit identity, navigation and CV paths in `lib/profile.ts`, highlights in `components/academic/home.tsx`, and the biography in `components/academic/bio.tsx`. Each homepage opens the full CV in its language. The biography also links to the short version.
+- After checking the [CV build](https://github.com/wudyma/cv), copy `cv.pdf`, `cv-zh.pdf`, `cv-short.pdf` and `cv-short-zh.pdf` from its `dist/` into `public/`. Update the revision month and page counts in `components/academic/bio.tsx` when they change. Keep `/cv.pdf` as the English full version for existing links.
 - Edit `lib/projects.ts` for project pages and their links to publication IDs. The homepage lists all projects. The first paper in each project is linked in the expanded project summary. Edit `lib/selection.ts` to choose the featured papers and their display order. Retain existing slugs and IDs for stable links.
 - Edit `lib/db/students.ts` for group membership. Matching author names link to papers.
 - Course and talk feeds refresh hourly. `lib/materials.ts` contains course descriptions, verified resource paths and a snapshot for outages. Check the MIME type before adding PDF links because the upstream sites can return a successful HTML response for missing assets.
